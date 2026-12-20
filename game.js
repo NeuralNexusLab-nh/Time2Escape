@@ -83,8 +83,8 @@ function sees(a,b){
 }
 function decide(p){
  let t,fast=false
- if(p.dead)t=point(40,36.4,0)
- else if(p.lock){t=p.lock;fast=true}
+ if(p.dead)return
+ if(p.lock){t=p.lock;fast=true}
  else if(p.h){
  let rank=q=>hypot(q.x-p.x,q.z-p.z)+(q.f===p.f?0:22)
  let targets=people.filter(q=>!q.h&&!q.dead&&q.immune<=0&&sees(p,q)).sort((a,b)=>rank(a)-rank(b))
@@ -197,6 +197,7 @@ function decide(p){
  p.a=a}
 }
 function move(p,dt){
+ if(p.dead)return
  p.move=0;p.wait-=dt;p.peek-=dt;p.immune-=dt;p.rest=0;p.noise-=dt;p.focus-=dt
  p.view=cfg.vision
  if(p.wait<=0)p.lean=0
@@ -213,7 +214,12 @@ function move(p,dt){
  else {p.gait=0;p.vx=p.vz=0;return}
  let bot=p!==me||p.lock||p.dead,dx=0,dz=0
  if(bot){
- if(p.ramp){p.a=p.up?0:PI;dz=p.up?1:-1}
+ if(p.ramp){
+ // Reassess danger on the stairs, including actors crossing floor boundaries.
+ const danger=people.some(q=>!q.dead&&q.h!==p.h&&hypot(q.x-p.x,q.z-p.z,height(q)-height(p))<12&&abs(height(q)-height(p))<3&&(q.ramp===p.ramp||clear(p,q)))
+ const urgent=p.h?(frenzy||p.chaseUntil>elapsed||p.memory?.until>elapsed):p.until>elapsed
+ p.fast=!p.tired&&(urgent||danger||p.e>max(5,p.maxE*.4)&&p.mood%2===1)
+ p.a=p.up?0:PI;dz=p.up?1:-1}
  else{
  if((p.think-=dt)<=0||p.dest&&dist(p,p.dest)<.15&&p.route.length){decide(p);p.think=p.lock?.06:p.h?(p.seen?.05:.085):.17+rnd()*.06}
  if(p.dest&&dist(p,p.dest)>.13&&!p.ramp){p.a=angle(p,p.dest);dx=sin(p.a);dz=cos(p.a)}
@@ -280,13 +286,15 @@ function move(p,dt){
 function height(p){return H*(p.ramp?p.ramp.f+(p.z-25)/10:p.f)}
 function capture(h,p){
  if(p.gold){p.gold--;h.wait=5;p.immune=2;if(p===me)stats.saves++;if(p===me||h===me)notice(tr('金牌生效 · 獵人暫停 5 秒|Medal used · Hunter frozen 5s|メダル使用 · 5秒停止'));audioAt(p,'coin');return}
- p.dead=true;p.fast=false;p.low=false;p.think=0;p.route=[];p.dest=null;p.goal=null;h.memory=null;h.wait=.55
+ p.dead=true;p.move=p.gait=0;p.fast=false;p.low=false;p.think=0;p.route=[];p.dest=null;p.goal=null;h.memory=null;h.wait=.55
  if(h===me)stats.catches++
  if(p!==me){
  let left=people.filter(o=>!o.h&&!o.dead).length
- let message=h===me?'你抓到一名逃亡者，剩下 % 人|You caught a runner. % left.|一人確保。残り%人':'一名逃亡者被捕，剩下 % 人|A runner was caught. % left.|逃走者が確保されました。残り%人'
- notices=notices.filter(n=>!n.capture)
- notice(tr(message).replace('%',left));notices.at(-1).capture=true
+ let message=h===me?'全場廣播：你抓到一名逃亡者，該名逃亡者已淘汰。剩下 % 人|Announcement: You eliminated a runner. % left.|場内放送：あなたが逃走者を確保。残り%人':'一名逃亡者被捕，剩下 % 人|A runner was caught. % left.|逃走者が確保されました。残り%人'
+ notices=notices.filter(n=>!n.capture||n.personal&&h!==me)
+ if(h===me){stats.announcement=tr(message).replace('%',left);line(message.replaceAll('%',left),true)}
+ else notice(tr(message).replace('%',left))
+ Object.assign(notices.at(-1),{capture:true,personal:h===me})
  }else notices=[]
  audioAt(p,'out')
  if(p===me){killer=h.id;watch=h.id;end(false)}
@@ -321,4 +329,3 @@ function tick(dt){
  if(elapsed>=nextFrame&&!me.dead){hist.push(people.map(p=>({...point(p.x,p.z,p.f),id:p.id,a:p.a,h:p.h,step:p.step,gait:p.gait,low:p.low,ramp:p.ramp,dead:p.dead,view:p.view})));if(hist.length>150)hist.shift();nextFrame+=1/15}
  if(!people.some(p=>!p.h&&!p.dead)&&!ended)end(me.h)
 }
-

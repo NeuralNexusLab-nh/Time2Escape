@@ -24,17 +24,30 @@ function mall(f){
  for(let j=max(0,floor(z-d/2-1));j<min(D,z+d/2+1);j++)for(let i=max(0,floor(x-w/2-1));i<min(W,x+w/2+1);i++)cells[i+j*W].push(b)}
  for(let x of [0,80])wall(x,30,.5,60)
  for(let z of [0,60])wall(40,z,80,.5)
- let n=0
+ let alleys=[]
  for(let s of [1,-1])for(let i=0;i<6;i++){
  let x=10+i*12,z=s>0?7:53,front=z+s*6,c=pick([[0x684b42,0x413739,0x85664a],[0x314044,0x463848,0x574a45],[0x22333c,0x473528,0x403531]][f]),open=rnd()*100<cfg.open
- // Larger anchor stores span two or three bays, with connecting aisles.
- let divisions=[[0,1,2,4,5,6],[0,2,3,4,6],[0,1,3,6]][f]
- if(divisions.includes(i))wall(x-6,z,.35,12,4.9,c)
- if(i===5)wall(x+6,z,.35,12,4.9,c)
+ // Two paired market blocks per side. Mirror the rear lanes across floors.
+ let bay=(i+f+(s<0?3:0))%3
+ if(bay!==0){
+ const patch=(l,t,r,b)=>alleys.push([x+l,s>0?t:D-b,x+r,s>0?b:D-t])
+ if(bay===1){
+ patch(-3,3,3,6)
+ patch(-4,9,0,13)
+ patch(3,9,6,11)
+ }else{
+ patch(-5,1,0,6)
+ patch(2,4,4,10)
+ patch(-4,9,-1,13)
+ }
+ add(x,z,9,.18,.06,0xffe2ba,4.78,1)
+ continue
+ }
+ for(let side of [-1,1])wall(x+side*6,z-s*.25,.35,12.5,4.9,c)
  wall(x,front,4,.45,4.9,c)
  add(x,front,12,.6,1.3,c,3.4)
  add(x,front+s*.35,11.8,.13,.07,0xffdfaa,3.36,1)
- signs.push([x,front+s*.34,4,s,n++])
+ signs.push([x,front+s*.34,4,s,i+(s<0?6:0)])
  for(let k of [-1,1]){
  if(!open){wall(x+k*4,front,4,.1,1,0,true);add(x+k*4,front,4,.08,.12,0xff2935,.93);for(let j of [2.2,5.8])add(x+k*j,front,.12,.12,1,0xcccccc)}
  if(f===2&&i>=3){
@@ -72,6 +85,7 @@ function mall(f){
  [7,24,14,27],[8,30,12,39],[15,33,23,37],[5,42,16,44],[19,40,27,44],[31,40,38,43],[41,39,49,43],[52,40,62,44],[65,38,70,43],[73,34,76,44],
  [23,25,24,34],[31,24,38,28],[31,31,35,36],[42,24,47,28],[40,31,47,33],[50,25,54,36],[65,23,68,34],[71,22,76,26]]
  ][f]
+ units.push(...alleys)
  for(let [i,[left,top,right,bottom]] of units.entries()){
  let x=(left+right)/2,z=(top+bottom)/2,w=right-left,d=bottom-top,c=palette[i%3],tall=i%4!==2
  let h=tall?3.18:1.12

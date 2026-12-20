@@ -211,7 +211,7 @@ function avatar(p,shadow){
 function draw(list,idx,rewind=false){
  let p=list[idx]||me,a=p.a+(input.back&&p===me?PI+backYaw:0)
  figures.forEach(({o,body,limbs,head},i)=>{
- let q=list[i];o.visible=!!q&&(i!==idx||topView)&&hypot(p.x-q.x,p.z-q.z)<55&&abs(height(q)-height(p))<9
+ let q=list[i];o.visible=!!q&&!q.dead&&(i!==idx||topView)&&hypot(p.x-q.x,p.z-q.z)<55&&abs(height(q)-height(p))<9
  if(!o.visible)return
  let speed=q.gait||0,run=clamp((speed-1.7)/2.3,0,1),blend=min(1,speed/1.5),stride=q.step
  let target=q.a-o.rotation.y
