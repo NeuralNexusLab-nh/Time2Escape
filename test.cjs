@@ -67,5 +67,28 @@ reset()
 Object.assign(me,point(7,25,0))
 Object.assign(people[1],point(7,21,0),{a:0})
 assert(!sees(people[1],me))
-console.log('Sight, occlusion, pursuit, input and scene tests OK')
+for(let seed=1;seed<=8;seed++){
+ reset({seed,open:seed%2?0:100})
+ for(let f=0;f<3;f++){
+ let c=me.crates[f],origin=point(40.5,36.5,f)
+ for(let round=0;round<2;round++){
+ assert(levels[f].supplies.length>50)
+ assert(path(origin,c).length>0||dist(origin,c)<1)
+ Object.assign(me,point(c.x,c.z,f),{ball:0,gold:0})
+ input={};move(me,1/60);assert(c.time===30&&me.ball+me.gold===1)
+ let old={...c};c.time=.001;move(me,.01);assert.equal(c.time,0);assert(dist(old,c)>7)
+ }
+ }
+}
+reset();let a=people[1],b=people[2]
+Object.assign(me,{immune:60});for(let h of [a,b]){h.nextFloor=0;h.transfer=1}
+elapsed=1;decide(a);decide(b);assert(a.stair!==b.stair)
+chosen='SOLO';launch();draw(people,watch)
+assert.equal(hand.userData.arms.length,2)
+roll(me);draw(people,watch);assert(hand.visible&&!hand.userData.arms[1].held.visible)
+let count=0;window.AudioContext=class{state='suspended';resume(){count++;return Promise.resolve()}}
+ac=null;wakeAudio();assert.equal(count,1)
+ac.state='interrupted';wakeAudio();assert.equal(count,2)
+ac.state='closed';wakeAudio();assert.equal(count,3)
+console.log('48 supply placements, separate stairs, hands, audio recovery and pursuit checks OK')
 `,sandbox)

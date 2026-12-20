@@ -51,7 +51,7 @@ function touchSetup(){
  $('actions').innerHTML=''
  for(let [key,name,toggle] of [['KeyZ','↖'],['KeyR','↶'],['KeyX','↗'],['ControlLeft','蹲|Low|屈む',1],['ShiftLeft','快走|Rush|速歩',1],['KeyF','使用|Use|使う'],['RollBall','滾球|Roll|投球']]){
  if(me.h&&['ControlLeft','RollBall','KeyF'].includes(key))continue
- let b=document.createElement('button');b.textContent=tr(name);$('actions').append(b)
+ let b=document.createElement('button');b.ariaLabel=tr(name);b.innerHTML=icon(({KeyZ:'arrow-rotate-left',KeyX:'arrow-rotate-right',KeyR:'eye',KeyF:'hand',ShiftLeft:'person-running',ControlLeft:'person-arrow-down-to-line',RollBall:'baseball'})[key])+(key==='RollBall'||key==='KeyF'?'<small>'+tr(name)+'</small>':'');$('actions').append(b)
  b.onpointerdown=e=>{if(key==='RollBall'&&e.pointerType==='mouse')return;b.setPointerCapture(e.pointerId);keys[key]=toggle?!keys[key]:true;b.classList.toggle('active',keys[key]);action(key)}
  b.onlostpointercapture=()=>{if(!toggle){keys[key]=false;b.classList.remove('active')}}}
 }
@@ -62,32 +62,37 @@ function controls(dt){
  look((+!!keys.ArrowRight-+!!keys.ArrowLeft)*dt*850,(+!!keys.ArrowDown-+!!keys.ArrowUp)*dt*650)
 }
 function mini(p,list){
- let c=$('map').getContext('2d');c.setTransform(-6,0,0,-6,480,360);c.fillStyle='#0c1320';c.fillRect(0,0,80,60)
- for(let b of levels[p.f].walls){c.fillStyle=b.glass?'#748694':'#4c5b6d';c.fillRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d)}
- c.fillStyle='#36c8cc';for(let r of ramps)if(p.f===r.f||p.f===r.f+1)c.fillRect(r.x-1.5,25,3,10)
+ let c=$('map').getContext('2d');c.setTransform(-6,0,0,-6,480,360);c.fillStyle='#152332';c.fillRect(0,0,80,60)
+ for(let b of levels[p.f].walls){c.fillStyle=b.glass?'#557380':b.h>3?'#aabcca':'#688398';c.fillRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d)}
+ c.fillStyle='#36c8cc';for(let r of ramps)if(p.f===r.f||p.f===r.f+1){
+ c.fillRect(r.x-1.5,25,3,10)
+ c.save();c.translate(r.x,30);c.rotate(r.f===p.f?PI:0);c.fillStyle='#0e3540'
+ c.beginPath();c.moveTo(0,3.7);c.lineTo(-1.3,.3);c.lineTo(1.3,.3);c.fill();c.restore();c.fillStyle='#36c8cc'
+ }
  c.fillStyle='#b08aff';for(let l of lifts)c.fillRect(l.x-1.4,28,2.8,4)
- c.fillStyle='#ffca2a';for(let b of me.crates)if(b.f===p.f&&!b.time)c.fillRect(b.x-1.55,b.z-1.55,3.1,3.1)
+ c.fillStyle='#ffca2a';for(let b of me.crates)if(b.f===p.f&&!b.time){c.fillStyle='#ffcd38';c.fillRect(b.x-1.85,b.z-1.55,3.7,3.1);c.fillStyle='#392500';c.fillRect(b.x-1.85,b.z+.2,3.7,.32);c.fillRect(b.x-.36,b.z-.35,.72,1.2)}
  if(me.dead)for(let q of list)if(q.f===p.f&&!q.dead){c.fillStyle=q.h?'#ff4455':'#7fe8ff';c.fillRect(q.x-.7,q.z-.7,1.4,1.4)
  if(q.h){c.beginPath();c.moveTo(q.x,q.z);c.arc(q.x,q.z,9,PI/2-q.a-q.view*PI/360,PI/2-q.a+q.view*PI/360);c.fillStyle='#ff445544';c.fill()}}
  c.translate(p.x,p.z);c.rotate(-p.a);c.fillStyle='white';c.beginPath();c.moveTo(0,3);c.lineTo(-1.7,-2);c.lineTo(1.7,-2);c.fill()
- c.resetTransform();c.fillStyle='white';c.font='bold 26px Arial';c.fillText((p.f+1)+'F',12,31)
+ c.resetTransform();c.fillStyle='white';c.font='bold 26px Arial';c.fillText((p.f+1)+'F',12,31);if($('map').className==='big'){c.font='bold 14px Arial';c.fillText(tr(['美妝 · 咖啡|Beauty · Café|コスメ','服飾 · 鞋包|Fashion|服飾','書店 · 玩具|Books · Toys|書店'][p.f]),65,30)}
 }
 function hud(list,i){
  let p=list[i],re=state==='replay'
  let tension=me.dead?0:me.threat||0
  $('hud').style.boxShadow=tension>.03?'inset 0 0 '+(10+17*tension)+'vmin rgba(124,0,10,'+(.55*tension)+')':'none'
  $('hud').classList.toggle('hunted',tension>.13)
- $('info').textContent=(me.dead?'#'+(i+1):mode)+' / '+list.filter(q=>!q.h&&!q.dead).length+' · '+cfg.hunters+(prefs.fps?' '+Math.round(fps)+' FPS':'')
+ $('info').textContent=(me.dead?tr(p.h?'獵人|Hunter|ハンター':'逃亡者|Runner|逃走者'):mode)+' / '+list.filter(q=>!q.h&&!q.dead).length+' · '+cfg.hunters+(prefs.fps?' '+Math.round(fps)+' FPS':'')
  $('time').textContent=re?'REPLAY':ready?tr('躲藏 |Hide |隠れる ')+timeStr(ready):mode==='EXPLORE'?'∞':timeStr(clock)
  $('time').className=frenzy?'danger':''
- $('alerts').textContent=keys.Tab?list.map(q=>(q.dead?'×':'')+(q.h?'H':'#')+(q.id+1)).join(' '):notices.filter(n=>n.t>elapsed).map(n=>n.s).join('\n')
- $('inventory').textContent=(me.h?'HUNTER':(mobile?'':'[Q/E] ')+'● '+me.ball+'　◆ '+me.gold)+'　'+(isFinite(me.e)?Math.ceil(me.e):'∞')
+ $('alerts').textContent=keys.Tab?tr('剩餘逃亡者 |Runners left |残り ')+list.filter(q=>!q.dead&&!q.h).length+' / '+cfg.runners:notices.filter(n=>n.t>elapsed).map(n=>n.s).join('\n')
+ let inventory=(me.h?icon('crosshairs')+'HUNTER':(mobile?'':'Q/E　')+icon('baseball')+me.ball+'　'+icon('medal')+me.gold)+'　'+(isFinite(me.e)?Math.ceil(me.e):'∞')
+ if($('inventory').datasetKey!==inventory){$('inventory').datasetKey=inventory;$('inventory').innerHTML=inventory}
  $('vitals').hidden=me.dead;$('fill').style.width=(isFinite(me.e)?100*me.e/me.maxE:100)+'%';$('fill').style.background=me.e<20?'#ff3948':'white'
  let msg='',key=mobile?'':'[F] '
- if(me.wait>0)msg='Ⅱ '+Math.ceil(me.wait)
+ if(me.wait>0)msg=tr('等待 |Wait |待機 ')+Math.ceil(me.wait)+'s'
  else if(me.lock)msg=tr('強制撿球|Fetch ball|回収中')
  else if(me.ramp)msg=tr('手扶梯 · 步行|Stairs · Walk|階段・徒歩')
- else if(me.crates.some(c=>!c.time&&dist(c,me)<1.9))msg=key+tr('開啟寶箱|Open case|箱を開ける')
+ else if(me.crates.some(c=>inReach(me,c)))msg=me.ball>=cfg.limit&&me.gold>=cfg.medals?tr('道具已滿|Inventory full|持ち物がいっぱい'):key+tr('開箱 · 走近自動領取|Open · Auto pickup nearby|開ける · 接近で自動取得')
  else if(!me.h&&lifts.some(l=>hypot(l.x-me.x,l.z-me.z)<3.2))msg=key+tr('電梯|Lift|エレベーター')+(lift?.t>0?' '+Math.ceil(lift.t)+'s':'')
  else if(me.tired)msg=tr('體力耗盡|Exhausted|体力切れ')
  else if(!me.h&&ready>0&&elapsed<5)msg=mobile?tr('左側移動 · 滑動右側轉向 · 點滾球|Left stick · Swipe to look · Tap Roll|左で移動・右で視点・投球ボタン'):tr('WASD 移動　Shift 快走　Q 或 E 滾球　F 互動|WASD Move　Shift Rush　Q / E Roll　F Use|WASD 移動　Shift 速歩　Q / E 投球　F 使用')
@@ -97,7 +102,8 @@ function hud(list,i){
  else if(!mobile&&!document.pointerLockElement&&!me.dead)msg=tr('點擊控制視角|Click to look|クリックで視点操作')
  $('hint').textContent=me.dead?'':msg
  $('prompt').textContent=me.dead?'':mobile?tr('滑動轉向 · 點地圖放大|Swipe to look · Tap map|スワイプで視点操作'):me.h?tr('Shift 快走　R 回頭　M 地圖|Shift Rush　R Look back　M Map|Shift 速歩　R 後方　M 地図'):tr('Q / E  滾球　 F  互動　 Shift  快走　 R  回頭　 M  地圖|Q / E  Roll　 F  Use　 Shift  Rush　 R  Look back　 M  Map|Q / E  投球　 F  使う　 Shift  速歩　 R  後方　 M  地図')
- $('legend').textContent=me.dead?'':tr('黃 寶箱　青 階梯　紫 電梯|Gold Case · Cyan Stairs · Violet Lift|黄 箱　青 階段　紫 リフト')
+ let legend=me.dead?'':icon('box-open')+tr('寶箱|Case|箱')+'　'+icon('stairs')+tr('階梯|Stairs|階段')+'　'+icon('elevator')+tr('電梯|Lift|リフト')
+ if($('legend').datasetKey!==legend){$('legend').innerHTML=legend;$('legend').datasetKey=legend}
  if(performance.now()-lastMap>70){mini(p,list);lastMap=performance.now()}
 }
 function frame(now){

@@ -140,3 +140,20 @@ h2{font-weight:900;letter-spacing:-.04em}
 .hunted #hint{border-left:3px solid #ff4754}
 #inventory{font-size:clamp(11px,1vw,15px)}
 .mobile #map.big~#legend{bottom:auto;top:3%;right:15%}
+
+.fa{display:inline-flex;vertical-align:-.12em;align-items:center;justify-content:center;height:1em;width:1.12em;margin-right:.48em}
+.fa svg{height:100%;width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+#legend .fa:nth-of-type(1),#inventory .fa:nth-of-type(2){color:#ffcf53}
+#legend .fa:nth-of-type(2){color:#50e3e2}
+#legend .fa:nth-of-type(3){color:#c0a6ff}
+#pause .fa,#actions .fa,button .fa:only-child{margin:0}
+#actions .fa{font-size:18px}
+#actions small{display:block;font-size:10px;letter-spacing:0;color:white}
+.home .primary{justify-content:center;gap:8px;border-radius:6px;color:white;background:#cd2432}
+.home .nav{justify-content:flex-start;gap:35px}
+.grid .fa{float:right;color:#e2e6ed;font-size:18px}
+h1{font-size:clamp(60px,min(10vw,15vh),160px);margin-bottom:5vh}
+header,footer{border:0}
+@media(max-width:650px) and (orientation:portrait){h1{font-size:17vw}}
+@media(max-height:480px){h1{font-size:14vh;margin-bottom:3vh}}

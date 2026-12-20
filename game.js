@@ -8,9 +8,9 @@ function startWorld(m,options){
  function spawn(h,i){
  let maxE=(h?cfg.he:cfg.energy)||Infinity
  let p={f:0,h,id:people.length,a:h?0:PI,maxE,e:maxE,tired:false,wait:0,rest:0,step:0,think:rnd()*.2,view:cfg.vision,focus:0,ball:h?0:min(cfg.initial,cfg.limit),gold:0,crates:[],immune:0,move:0,peek:0,noise:0,lean:0,route:[],mood:i%5}
- p.x=h?36+i%8:40+((i+4)%9-4)*.8
+ p.x=h?((i%2===0?32:48)+(i%2===0?1:-1)*floor((i%8)/2)):40+((i+4)%9-4)*.8
  p.z=h?24.7-floor(i/8)*.85:36.4-floor(i/9)*.83
- if(!h)for(let L of levels)for(let j=0;j<cfg.boxes;j++)p.crates.push({...pick(L.spots),time:0})
+ if(!h)for(let L of levels)for(let j=0;j<cfg.boxes;j++)p.crates.push({...supplySpot(L,p),time:0})
  p.nextFloor=h?8+(i%3)*6:4+(i%5)*3
  if(!h&&i>0&&i%3)p.transfer=i%3
  people.push(p);return p}
@@ -31,14 +31,23 @@ function roll(p,a=p.a){
  balls.push({...point(p.x,p.z,p.f),vx:sin(a)*5,vz:cos(a)*5,age:0})
  if(p===me)stats.rolls++;audioAt(p,'roll')
 }
-function chest(p){
- let c=p.crates.find(c=>!c.time&&dist(c,p)<1.9)
+function supplySpot(L,p,old){
+ let candidates=L.supplies.filter(o=>(!old||dist(old,o)>7)&&p.crates.every(c=>c===old||dist(c,o)>3))
+ if(!old&&p.id===0&&L===levels[0]&&!p.crates.length){
+ let near=candidates.filter(o=>dist(o,p)>4&&dist(o,p)<10&&o.z<p.z&&clear(p,o,0,.3))
+ if(near.length)return pick(near)
+ }
+ return pick(candidates.length?candidates:L.supplies)
+}
+function inReach(p,c,r=2.25){return !c.time&&dist(c,p)<=r&&clear(p,c,0,.05)}
+function chest(p,r=2.25){
+ let c=p.crates.find(c=>inReach(p,c,r))
  if(!c||p.dead||p.ramp)return false
  let gold=p.gold<cfg.medals&&(p.ball>=cfg.limit||rnd()*100<cfg.chance)
  if(!gold&&p.ball>=cfg.limit)return false
  if(gold)p.gold++;else p.ball++
  c.time=cfg.cool
- if(p===me){stats.boxes++;notice(gold?'◆ +1':'● +1');audioAt(p,'coin')}
+ if(p===me){stats.boxes++;notice(tr(gold?'獲得免死金牌|Medal acquired|メダル獲得':'獲得一顆球|Ball acquired|ボール獲得'));audioAt(p,'coin')}
  return true
 }
 function use(){
@@ -149,14 +158,27 @@ function decide(p){
  for(let h of people)if(h.h&&h!==p)count[h.goal?.f??h.f]++
  if(count[f]>min(...count))f=count.indexOf(min(...count))
  }
- p.goal=pick(levels[f].spots);p.change=elapsed+28}
+ p.goal=pick(levels[f].spots)
+ if(p.h){
+ let score=-Infinity
+ for(let sample=0;sample<12;sample++){
+ let candidate=pick(levels[f].spots)
+ let spacing=people.reduce((v,h)=>h!==p&&h.h?min(v,dist(h.goal||h,candidate)):v,32)
+ let side=(p.mood%2?candidate.x:80-candidate.x)/8
+ let value=spacing+side+min(dist(p,candidate),14)*.25
+ if(value>score){p.goal=candidate;score=value}
+ }}
+ p.change=elapsed+28}
  t=p.goal
  }
  if(t.f!==p.f){
  let up=t.f>p.f,rs=ramps.filter(r=>r.f===(up?p.f:p.f-1))
- let cost=r=>hypot(r.x-p.x,(up?24:36)-p.z)+.28*abs(r.x-t.x)
+ let cost=r=>{
+ let reserved=p.h&&!p.seen&&people.some(h=>h!==p&&h.h&&h.stair===r&&h.stairUntil>elapsed)
+ return hypot(r.x-p.x,(up?24:36)-p.z)+.28*abs(r.x-t.x)+(reserved?39:0)-(p.stair===r?12:0)
+ }
  let r=rs.sort((a,b)=>cost(a)-cost(b))[0]
- t=point(r.x,up?24.5:35.5,p.f)
+ p.stair=r;p.stairUntil=elapsed+5;t=point(r.x,up?24.5:35.5,p.f)
  if(dist(p,t)<.75){p.x=r.x;p.z=up?25.02:34.98;p.ramp=r;p.up=up;p.route=[];return}
  }
  p.fast=fast||p.h&&(frenzy||p.chaseUntil>elapsed)
@@ -177,7 +199,8 @@ function move(p,dt){
  p.move=0;p.wait-=dt;p.peek-=dt;p.immune-=dt;p.rest-=dt;p.noise-=dt;p.focus-=dt
  p.view=cfg.vision
  if(p.wait<=0)p.lean=0
- for(let c of p.crates)if(c.time>0&&(c.time-=dt)<=0){let s=levels[c.f].spots,q=pick(s);for(let i=0;i<15&&dist(q,c)<6;i++)q=pick(s);Object.assign(c,q,{time:0})}
+ for(let c of p.crates)if(c.time>0&&(c.time-=dt)<=0){Object.assign(c,supplySpot(levels[c.f],p,c),{time:0})}
+ if(p===me&&!p.h&&!p.dead&&!p.ramp)chest(p,1.3)
  if(p.h&&ready>0){if(p!==me&&p.id===cfg.runners+1)p.transfer=2;p.gait=0;p.think=0;p.nextFloor=elapsed+4+(p.id%3)*5;return}
  if(p.h&&p!==me&&p.lean&&p.wait>0&&people.some(q=>!q.h&&!q.dead&&sees(p,q))){p.wait=0;p.think=0;p.lean=0}
  if(p.h&&!p.ramp&&p.wait<=0){
@@ -220,7 +243,7 @@ function move(p,dt){
  p.x=clamp(x,p.ramp.x-1.18,p.ramp.x+1.18);p.z=z
  if(z<25||z>35){p.f=p.ramp.f+(z>35?1:0);p.progress=null;
  if(p.transfer===p.f)p.transfer=null
- p.nextFloor=p.transfer!=null?elapsed:elapsed+13+rnd()*13
+ p.stair=null;p.nextFloor=p.transfer!=null?elapsed:elapsed+13+rnd()*13
  p.goal=null;p.search=null;p.seen=false;p.crossings=(p.crossings||0)+1;p.ramp=null;p.think=0;p.dest=null;p.route=[];p.z=z}
  }else{
  let r=ramps.find(r=>abs(x-r.x)<1.23&&((p.f===r.f&&p.z<=25&&z>25)||(p.f===r.f+1&&p.z>=35&&z<35)))
@@ -255,10 +278,10 @@ function move(p,dt){
 }
 function height(p){return H*(p.ramp?p.ramp.f+(p.z-25)/10:p.f)}
 function capture(h,p){
- if(p.gold){p.gold--;h.wait=5;p.immune=2;if(p===me)stats.saves++;if(p===me||h===me)notice('◆ −1   /   5s');audioAt(p,'coin');return}
+ if(p.gold){p.gold--;h.wait=5;p.immune=2;if(p===me)stats.saves++;if(p===me||h===me)notice(tr('金牌生效 · 獵人暫停 5 秒|Medal used · Hunter frozen 5s|メダル使用 · 5秒停止'));audioAt(p,'coin');return}
  p.dead=true;p.fast=false;p.low=false;p.think=0;p.route=[];p.dest=null;p.goal=null;h.memory=null;h.wait=.55
  if(h===me)stats.catches++
- notice('#'+(p.id+1)+'  ×  H'+(h.id-cfg.runners+1));audioAt(p,'out')
+ if(h===me)notice(tr('成功捕獲|Runner caught|確保成功'));audioAt(p,'out')
  if(p===me){killer=h.id;watch=h.id;end(false)}
 }
 function tick(dt){

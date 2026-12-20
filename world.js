@@ -137,9 +137,10 @@ function mall(f){
  let L={items,signs,walls,cells,walk,spots:[]};levels[f]=L
  for(let i=0;i<W*D;i++){let x=i%W+.5,z=floor(i/W)+.5
  if(!blocked(f,x,z,.34)&&!ramps.some(r=>abs(x-r.x)<1.7&&abs(z-30)<5.2))walk[i]=1}
- let q=[40+42*W],seen=new Set(q)
- for(let i of q){for(let j of [i+1,i-1,i+W,i-W])if(walk[j]&&!seen.has(j)){seen.add(j);q.push(j)}
+ let q=[40+36*W],seen=new Set(q)
+ for(let i of q){for(let j of [i+1,i-1,i+W,i-W])if(walk[j]&&!seen.has(j)&&!blocked(f,(i%W+j%W+1)/2,(floor(i/W)+floor(j/W)+1)/2,.32)){seen.add(j);q.push(j)}
  if(i%W>1&&i%W<78)L.spots.push(point(i%W+.5,floor(i/W)+.5,f))}
+ L.supplies=L.spots.filter(o=>o.z>14&&o.z<46&&o.x>6&&o.x<74&&!blocked(f,o.x,o.z,.86)&&ramps.every(r=>abs(r.x-o.x)>2.6||abs(o.z-30)>6.8))
 }
 function blocked(f,x,z,p=.29,eye=0){
  if(x<.3||z<.3||x>=W-.3||z>=D-.3)return true
