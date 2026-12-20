@@ -38,7 +38,23 @@ function setup(){
  (i===3?btn('編輯與分享|Edit & share|編集と共有','editor()'):i===4?'':'<div class="row">'+['簡單|Easy|簡単','普通|Normal|普通','困難|Hard|難しい'].map((v,j)=>btn(v,'difficulty='+j+';setup()',j===difficulty?'selected':'')).join('')+'</div><div class="row">'+[5,10,20,30,45].map(n=>btn(n+' min','duration='+n+';setup()',n===duration?'selected':'')).join('')+'</div>')+'<div class="row">'+btn('進入商場 →|Enter mall →|入場する →','launch()','primary')+btn(manual,'guide()')+'</div><div class="brief">'+tr(i===5?'觸碰逃亡者即可捕獲。只能走青色階梯換樓，看到球須先撿球。|Tag runners. Take cyan stairs. Fetch visible balls first.|逃走者にタッチ。青の階段で移動し、ボールを先に回収。':'WASD 移動　Shift 快走　E 滾球　F 開箱或叫電梯　M 地圖。手機用左搖桿，滑右側轉向。|WASD Move · Shift Rush · E Roll · F Use · M Map. Touch: left stick, swipe right side to look.|WASD 移動　Shift 速歩　E 投球　F 使用　M 地図。左スティックで移動、右側で視点操作。')+'</div>')
 }
 function choose(i){chosen=modes[i];setup()}
-function fields(obj,schema,cb){return '<div class="columns">'+Object.entries(schema).map(([k,[d,l,h,label]])=>'<label>'+tr(label)+'<input type="number" min="'+l+'" max="'+h+'" value="'+obj[k]+'" onchange="'+cb+'(this,\''+k+'\')"></label>').join('')+'</div>'}
+function binaryText(v){return tr(+v?'是|On|はい':'否|Off|いいえ')}
+function slide(el){
+ const text=binaryText(el.value)
+ el.setAttribute('value',el.value)
+ el.setAttribute('aria-valuetext',text)
+ el.previousElementSibling.textContent=text
+}
+function fields(obj,schema,cb){
+ return '<div class="columns">'+Object.entries(schema).map(([k,[d,l,h,label]])=>{
+ const name=tr(label),v=obj[k],handler=cb+"(this,'"+k+"')"
+ if(l===0&&h===1){
+ const text=binaryText(v)
+ return `<label>${name}<span class="binary"><span aria-hidden="true">${text}</span><input aria-label="${name}" type="range" min="0" max="1" step="1" value="${+!!v}" aria-valuetext="${text}" oninput="slide(this);${handler}"></span></label>`
+ }
+ return `<label>${name}<input type="number" min="${l}" max="${h}" value="${v}" onchange="${handler}"></label>`
+ }).join('')+'</div>'
+}
 function changeRule(el,k){custom=clean({...custom,[k]:Math.round(+el.value)});el.value=custom[k];save('custom',custom);$('code').value=encode(custom)}
 function editor(){page(editor,btn('←','setup()')+'<h2>CUSTOM</h2><p>'+tr('體力 0 代表無限，種子 0 隨機。人數越高，裝置負擔越大。|Zero stamina means unlimited. Seed 0 randomizes. More actors require faster hardware.|体力0は無限、シード0はランダム。人数が多いと負荷が増えます。')+'</p><textarea id="code" maxlength="8192">'+encode(custom)+'</textarea><div class="row">'+btn('複製|Copy|コピー','copyCode()')+btn('匯入|Import|読込','importCode()')+btn('匯出 JSON|Export JSON|JSON 出力','exportFile()')+btn('載入 JSON|Load JSON|JSON 入力',"$(&quot;json&quot;).click()")+'<input id="json" type="file" hidden accept=".json" onchange="readFile(this)">'+btn('還原|Reset|初期化','preset(-1)')+'</div><div class="row"><input id="pname" maxlength="30" placeholder="Preset">'+btn('儲存|Save|保存','savePreset()')+'<select id="pres" onchange="preset(+this.value)"><option disabled selected>★</option></select></div>'+fields(custom,spec,'changeRule')+'<div class="row">'+btn(play,'launch()','primary')+'</div>')
  presets.forEach((v,i)=>$('pres').add(new Option(v.name,i)))}
@@ -50,7 +66,7 @@ function importCode(){try{let s=$('code').value.trim();if(s.startsWith('{')){let
 function exportFile(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(custom,null,2)],{type:'application/json'}));a.download='Time2Escape.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 let config={quality:[0,0,4,'解析度 0 Auto · 1–4|Resolution 0 Auto · 1–4|解像度 0 Auto · 1–4'],fov:[74,60,110,'視角|FOV|視野角'],sens:[50,5,150,'靈敏度|Sensitivity|感度'],volume:[55,0,100,'音量|Volume|音量'],voice:[1,0,1,'語音|Voice|音声'],bob:[1,0,1,'晃動|Head bob|揺れ'],fps:[0,0,1,'顯示 FPS|Show FPS|FPS 表示'],touch:[0,0,1,'強制觸控|Force touch|タッチ強制'],layout:[100,70,140,'按鈕大小 %|Button size %|ボタン %']}
 function option(el,k){let [,l,h]=config[k];el.value=prefs[k]=clamp(Math.round(+el.value),l,h);save('prefs',prefs)}
-function options(back=false){page(()=>options(back),btn('←',back?'pause()':'home()')+'<h2>'+tr(settings)+'</h2><small>0 OFF　 /　 1 ON</small>'+fields(prefs,config,'option')+'<div class="row">'+btn('全螢幕|Fullscreen|全画面','fullscreen()')+'</div>',back)}
+function options(back=false){page(()=>options(back),btn('←',back?'pause()':'home()')+'<h2>'+tr(settings)+'</h2>'+fields(prefs,config,'option')+'<div class="row">'+btn('全螢幕|Fullscreen|全画面','fullscreen()')+'</div>',back)}
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()}
 function launch(retry=false){
  let [r,h]=[[1,2],[4,4],[20,5],[20,5],[1,1],[20,5]][modes.indexOf(chosen)]

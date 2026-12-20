@@ -7,6 +7,20 @@ vm.createContext(sandbox)
 for(let file of ['world','game','scene','ui','control'])vm.runInContext(fs.readFileSync(file+'.js','utf8'),sandbox,{filename:file})
 vm.runInContext(`
 assert.equal(lang,0)
+for(let l=0;l<3;l++){
+ lang=l;options()
+ assert.equal(($('panel').innerHTML.match(/type="range"/g)||[]).length,4)
+ assert(!$('panel').innerHTML.includes('0 OFF'))
+ editor()
+ assert.equal(($('panel').innerHTML.match(/type="range"/g)||[]).length,1)
+ for(let value of ['1','0']){
+ const el={value,previousElementSibling:{},setAttribute(k,v){this[k]=v}}
+ slide(el);assert.equal(el['aria-valuetext'],binaryText(value))
+ changeRule(el,'hunt');assert.equal(decode($('code').value).hunt,+value)
+ option(el,'fps');assert.equal(prefs.fps,+value)
+ }
+}
+lang=0
 for(let l=0;l<3;l++){prefs.lang=l;language();home();setup();options();guide();editor();assert(!document.getElementById('panel').innerHTML.includes('undefined'))}
 assert.deepEqual(decode(encode(custom)),custom)
 assert.throws(()=>decode(encode(custom)+'z'))
