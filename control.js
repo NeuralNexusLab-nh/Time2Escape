@@ -1,5 +1,5 @@
 'use strict'
-let keys={},mobile,stick={x:0,z:0},last=0,drag=null,gameButtons=[],fps=60,lastMap=0
+let preferredInput='',keys={},mobile,stick={x:0,z:0},last=0,drag=null,gameButtons=[],fps=60,lastMap=0
 function resetInput(){keys={};stick={x:0,z:0};drag=null;input={};$('stick').firstChild.style.transform=''}
 let locking=false,wasLocked=false
 function lockPointer(){
@@ -14,12 +14,12 @@ function action(code){
  if(code==='Escape'){if(me.dead)results();else pause();return}
  if(me.dead)return
  if(code==='KeyF')use()
- if(code==='KeyQ'||code==='KeyE'||code==='RollBall')roll(me)
+ if(code==='KeyE'||code==='RollBall'){if(input.back||keys.KeyR){notice(tr('先轉回前方再滾球|Face forward to roll|正面に戻ってください'));return}roll(me)}
  if(code==='KeyM')$('map').classList.toggle('big')
 }
 onkeydown=e=>{if(state==='menu')return
  if(state==='replay'){if(e.code==='Escape')results();return}
- if(e.code==='Tab'||e.code==='Space')e.preventDefault()
+ if(e.code==='Tab'||e.code==='Space'||e.code==='KeyE')e.preventDefault()
  keys[e.code]=true;if(!e.repeat)action(e.code)}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{resetInput();if(state==='live'&&!me.dead)pause()}
@@ -43,8 +43,18 @@ function steer(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);steer(e)}
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steer(e)}
 pad.onlostpointercapture=()=>{stick={x:0,z:0};pad.firstChild.style.transform=''}
+function selectInput(type){
+ if(state!=='live'||me.dead||prefs.touch)return
+ if(preferredInput===type)return
+ preferredInput=type
+ if(!!mobile===(type==='touch'))return
+ resetInput();touchSetup()
+ if(mobile&&document.pointerLockElement)document.exitPointerLock?.()
+}
+window.addEventListener('pointerdown',e=>selectInput(e.pointerType==='touch'?'touch':'mouse'),true)
+window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyF'].includes(e.code))selectInput('mouse')},true)
 function touchSetup(){
- mobile=prefs.touch||matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1&&!matchMedia('(pointer:fine)').matches
+ mobile=!!prefs.touch||(preferredInput?preferredInput==='touch':!matchMedia('(any-pointer:fine)').matches&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1))
  $('hud').className=mobile?'mobile':'';$('touch').hidden=!mobile||me.dead;$('spectate').hidden=true
  if(me.dead){observer();return}
  $('touch').style.setProperty('--unit','clamp(40px,'+prefs.layout*.06+'vw,75px)')
@@ -85,7 +95,7 @@ function hud(list,i){
  $('time').textContent=re?'REPLAY':ready?tr('躲藏 |Hide |隠れる ')+timeStr(ready):mode==='EXPLORE'?'∞':timeStr(clock)
  $('time').className=frenzy?'danger':''
  $('alerts').textContent=keys.Tab?tr('剩餘逃亡者 |Runners left |残り ')+list.filter(q=>!q.dead&&!q.h).length+' / '+cfg.runners:notices.filter(n=>n.t>elapsed).map(n=>n.s).join('\n')
- let inventory=(me.h?icon('crosshairs')+'HUNTER':(mobile?'':'Q/E　')+icon('baseball')+me.ball+'　'+icon('medal')+me.gold)+'　'+(isFinite(me.e)?Math.ceil(me.e):'∞')
+ let inventory=(me.h?icon('crosshairs')+'HUNTER':(mobile?'':'E　')+icon('baseball')+me.ball+'　'+icon('medal')+me.gold)+'　'+(isFinite(me.e)?Math.ceil(me.e):'∞')
  if($('inventory').datasetKey!==inventory){$('inventory').datasetKey=inventory;$('inventory').innerHTML=inventory}
  $('vitals').hidden=me.dead;$('fill').style.width=(isFinite(me.e)?100*me.e/me.maxE:100)+'%';$('fill').style.background=me.e<20?'#ff3948':'white'
  let msg='',key=mobile?'':'[F] '
@@ -95,13 +105,13 @@ function hud(list,i){
  else if(me.crates.some(c=>inReach(me,c)))msg=me.ball>=cfg.limit&&me.gold>=cfg.medals?tr('道具已滿|Inventory full|持ち物がいっぱい'):key+tr('開箱 · 走近自動領取|Open · Auto pickup nearby|開ける · 接近で自動取得')
  else if(!me.h&&lifts.some(l=>hypot(l.x-me.x,l.z-me.z)<3.2))msg=key+tr('電梯|Lift|エレベーター')+(lift?.t>0?' '+Math.ceil(lift.t)+'s':'')
  else if(me.tired)msg=tr('體力耗盡|Exhausted|体力切れ')
- else if(!me.h&&ready>0&&elapsed<5)msg=mobile?tr('左側移動 · 滑動右側轉向 · 點滾球|Left stick · Swipe to look · Tap Roll|左で移動・右で視点・投球ボタン'):tr('WASD 移動　Shift 快走　Q 或 E 滾球　F 互動|WASD Move　Shift Rush　Q / E Roll　F Use|WASD 移動　Shift 速歩　Q / E 投球　F 使用')
+ else if(!me.h&&ready>0&&elapsed<5)msg=mobile?tr('左側移動 · 滑動右側轉向 · 點滾球|Left stick · Swipe to look · Tap Roll|左で移動・右で視点・投球ボタン'):tr('WASD 移動　Shift 快走　E 滾球　F 互動|WASD Move　Shift Rush　E Roll　F Use|WASD 移動　Shift 速歩　E 投球　F 使用')
  else if(!me.h&&ready>0&&elapsed<10)msg=tr('青色階梯兩端都可走 · 紫色電梯需等候|Cyan stairs go both ways · Purple lifts take time|青は階段、紫はエレベーター')
  else if(ready>0&&mode!=='EXPLORE')msg=me.h?tr('倒數後追捕 · 碰到逃亡者即可|Tag runners after countdown|開始後に逃走者にタッチ'):tr('先找掩體，黃色方塊是補給箱|Find cover. Yellow squares mark supplies.|物陰に隠れよう。黄色は補給箱')
- else if(me.ball&&!me.h&&people.some(h=>h.h&&h.seen&&h.target===me.id&&dist(me,h)<11))msg=mobile?tr('滾球引開獵人|Roll a ball to distract|ボールで誘導'):tr('Q 或 E　滾球引開獵人|Q or E　Distract hunter|Q / E　ボールで誘導')
+ else if(me.ball&&!me.h&&people.some(h=>h.h&&h.seen&&h.target===me.id&&dist(me,h)<11))msg=mobile?tr('滾球引開獵人|Roll a ball to distract|ボールで誘導'):tr('E　滾球引開獵人|E　Distract hunter|E　ボールで誘導')
  else if(!mobile&&!document.pointerLockElement&&!me.dead)msg=tr('點擊控制視角|Click to look|クリックで視点操作')
  $('hint').textContent=me.dead?'':msg
- $('prompt').textContent=me.dead?'':mobile?tr('滑動轉向 · 點地圖放大|Swipe to look · Tap map|スワイプで視点操作'):me.h?tr('Shift 快走　R 回頭　M 地圖|Shift Rush　R Look back　M Map|Shift 速歩　R 後方　M 地図'):tr('Q / E  滾球　 F  互動　 Shift  快走　 R  回頭　 M  地圖|Q / E  Roll　 F  Use　 Shift  Rush　 R  Look back　 M  Map|Q / E  投球　 F  使う　 Shift  速歩　 R  後方　 M  地図')
+ $('prompt').textContent=me.dead?'':mobile?tr('滑動轉向 · 點地圖放大|Swipe to look · Tap map|スワイプで視点操作'):me.h?tr('Shift 快走　R 回頭　M 地圖|Shift Rush　R Look back　M Map|Shift 速歩　R 後方　M 地図'):tr('E  滾球　 F  互動　 Shift  快走　 R  回頭　 M  地圖|E  Roll　 F  Use　 Shift  Rush　 R  Look back　 M  Map|E  投球　 F  使う　 Shift  速歩　 R  後方　 M  地図')
  let legend=me.dead?'':icon('box-open')+tr('寶箱|Case|箱')+'　'+icon('stairs')+tr('階梯|Stairs|階段')+'　'+icon('elevator')+tr('電梯|Lift|リフト')
  if($('legend').datasetKey!==legend){$('legend').innerHTML=legend;$('legend').datasetKey=legend}
  if(performance.now()-lastMap>70){mini(p,list);lastMap=performance.now()}

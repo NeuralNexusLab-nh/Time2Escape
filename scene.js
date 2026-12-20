@@ -199,7 +199,7 @@ function initScene(){
  let thumb=group(palm,-side*.04,.008,-.036)
  oval(thumb,0,0,-.022,.021,.019,.039,skin)
  oval(thumb,side*.008,.007,-.064,.016,.016,.03,skin).rotation.y=-side*.35
- let held=oval(palm,0,.107,-.103,.093,.093,.093,0xcd202a)
+ let held=oval(palm,0,.097,-.092,.087,.087,.087,0xcd202a)
  mesh(held,new T.TorusGeometry(.999,.018,7,52),0xffe0bb).rotation.x=.8
  return {side,wrist,palm,thumb,fingers,held}
  })
@@ -311,7 +311,7 @@ function draw(list,idx,rewind=false){
  if(abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*.1;camera.updateProjectionMatrix()}
  if(topView){camera.position.set(p.x,height(p)+4.5,p.z);camera.rotation.set(-PI/2,PI,0,'YXZ')}
  let release=clamp((elapsed-(p.release??-2))/.62,0,1)
- hand.visible=!rewind&&p===me&&!p.dead&&!topView
+ hand.visible=!rewind&&p===me&&!p.dead&&!topView&&!input.back
  let size=Math.tan(camera.fov*PI/360)/.75
  for(let arm of hand.userData.arms){
  let {side,wrist,palm,thumb,fingers,held}=arm
@@ -319,13 +319,13 @@ function draw(list,idx,rewind=false){
  let grip=right&&p.ball>0&&release>.74
  let swing=side*blend*sin(stride+.32),cycle=cos(stride+.32)*blend
  let amplitude=.027+.04*run,aspect=min(1,camera.aspect/1.24)
- wrist.position.set(side*(.255*aspect-.032*swing-.096*reach)*size,(-.276+.007*sin(3*t+side)+amplitude*swing+.018*run-.041*reach)*size,-.398-.083*swing-.214*reach)
+ wrist.position.set(side*(.231*aspect-.028*swing-.096*reach)*size,(-.251+.007*sin(3*t+side)+amplitude*swing+.018*run-.041*reach)*size,-.398-.083*swing-.214*reach)
  wrist.scale.setScalar(min(1,size)*max(.61,aspect))
- wrist.rotation.set(.16+.29*swing+.1*cycle-.22*reach,side*(.29+.14*swing),side*(grip?-.27:-1.03+.16*swing+.55*reach),'YXZ')
+ wrist.rotation.set(.16+.29*swing+.1*cycle-.22*reach,side*(.29+.14*swing),side*(grip?-.15:-1.03+.16*swing+.55*reach),'YXZ')
  palm.rotation.x=.07*cos(t*2)+reach*.29
  held.visible=grip
- if(grip)held.scale.setScalar(.093*min(1,(release-.74)*6))
- let curl=grip?.47:(.67+run*.25)*(1-reach*.96)
+ if(grip)held.scale.setScalar(.087*min(1,(release-.74)*6))
+ let curl=grip?.74:(.67+run*.25)*(1-reach*.96)
  for(let [j,finger] of fingers.entries()){
  finger.knuckle.rotation.x=curl*(.73+j*.09)
  finger.knuckle.rotation.y=side*(1.5-j)*(.043+.065*reach)

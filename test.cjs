@@ -43,7 +43,7 @@ reset();state='live';me.ball=2
 document.pointerLockElement=$('view')
 $('view').onpointerdown({pointerType:'mouse',button:0})
 action('Space');assert.equal(me.ball,2)
-action('KeyQ');assert.equal(me.ball,1)
+action('KeyQ');assert.equal(me.ball,2);action('KeyE');assert.equal(me.ball,1)
 elapsed+=.6;action('KeyE');assert.equal(me.ball,0)
 reset();input={z:1,fast:true};move(me,1/60)
 assert(me.gait>0&&me.gait<cfg.speed)
@@ -85,6 +85,13 @@ Object.assign(me,{immune:60});for(let h of [a,b]){h.nextFloor=0;h.transfer=1}
 elapsed=1;decide(a);decide(b);assert(a.stair!==b.stair)
 chosen='SOLO';launch();draw(people,watch)
 assert.equal(hand.userData.arms.length,2)
+let right=hand.userData.arms[1]
+assert(right.held.visible)
+let pos=right.held.position.clone()
+for(let angle of [1,2,3,4]){me.a=angle;draw(people,watch);assert(right.held.position.equals(pos)&&right.held.parent===right.palm)}
+input.back=true;draw(people,watch);assert(!hand.visible);action('KeyE');assert.equal(me.ball,1);input.back=false
+preferredInput='mouse';touchSetup();assert(!mobile);hud(people,me.id);assert($('prompt').textContent.includes('E '))
+preferredInput='touch';touchSetup();assert(mobile);preferredInput='mouse';touchSetup()
 roll(me);draw(people,watch);assert(hand.visible&&!hand.userData.arms[1].held.visible)
 let count=0;window.AudioContext=class{state='suspended';resume(){count++;return Promise.resolve()}}
 ac=null;wakeAudio();assert.equal(count,1)
