@@ -12,15 +12,15 @@ function page(fn,html,overlay=false){
  screenFn=fn;state='menu';document.exitPointerLock?.();$('menu').hidden=false;$('hud').hidden=true;$('menu').className=overlay?'overlay':fn===home?'':'inside';$('panel').className=fn===home?'home':'';$('panel').innerHTML=html;$('menu').scrollTop=0
 }
 function home(){
- page(home,'<div class="eyebrow"><i></i>'+tr('閉店後的追逐|After hours|閉店後の追跡')+'</div><h1>TIME<em>2</em><br>ESCAPE</h1><p class="lead">'+tr('聽腳步，找出口。撐到最後一秒。|Trust your ears. Stay ahead until zero.|足音を聞け。最後の一秒まで逃げ切れ。')+'</p><div class="launch">'+btn(tr(play)+'<span>⟶</span>','setup()','primary')+'</div><nav class="nav">'+btn(manual,'guide()')+btn(records,'historyPage()')+btn(settings,'options()')+'</nav>')
+ page(home,'<div class="eyebrow"><i></i>'+tr('宜蘭 · 新月廣場　/　03|YILAN · LUNA PLAZA　/　03|宜蘭 · 新月広場　/　03')+'</div><h1>TIME<em>2</em><br>ESCAPE</h1><p class="lead">'+tr('閉店後，別讓腳步聲追上你。|After closing, listen for footsteps.|閉店後、足音から逃げろ。')+'</p><div class="launch">'+btn(tr(play)+'<span>⟶</span>','setup()','primary')+'</div><nav class="nav">'+btn(manual,'guide()')+btn(records,'historyPage()')+btn(settings,'options()')+'</nav>')
 }
-function guide(){page(guide,homeBtn()+'<h2>'+tr(manual)+'</h2><p>'+tr('撐到倒數結束。獵人碰到你就出局，最後 90 秒獵人體力無限。快走消耗 40 秒體力後的喘氣聲會引來獵人。|Survive the timer. A touch ends your run. Hunters have unlimited stamina in the last 90 seconds. After 40 seconds of effort they can hear your breathing.|制限時間まで逃げ切ろう。接触で脱落。最後の90秒はハンターの体力無限。40秒分の体力を使うと息遣いで気づかれる。')+'</p><p>'+tr('黃色箱子補球或金牌。向地面滾球引開看得見球或 10 公尺內的獵人。金牌自動抵銷一次捕獲。青色階梯直接走上去，紫色電梯按 F 呼叫。|Gold cases give balls or medals. Roll a ball to divert hunters in sight or within 10 m. A medal blocks one capture. Walk onto cyan stairs or call purple lifts with F.|金色の箱からボールかメダルを入手。ボールを転がして、視認したハンターや10m以内のハンターを誘導。メダルは一度確保を防ぐ。水色の階段は徒歩、紫のエレベーターはF。')+'</p><p>'+tr('獵人模式請碰觸所有逃亡者。必須撿球，不能搭電梯。手機用左搖桿，右側滑動轉向。|As a hunter, tag every runner. Fetching balls is mandatory. No lifts. Touch devices use the left stick and swipe to look.|ハンターは全員を捕まえよう。ボール回収は強制。エレベーター禁止。左スティックで移動、スワイプで視点操作。')+'</p><p>WASD / Shift / Ctrl　'+tr('移動、快走、蹲下|Move, rush, crouch|移動・速歩・しゃがむ')+'<br>Z X / R / F　'+tr('探頭、回頭、互動|Lean, look back, use|覗く・振り返る・使う')+'<br>Q E / M / Esc　'+tr('滾球、地圖、暫停|Roll, map, pause|投球・地図・停止')+'</p>'+btn(play,'setup()','primary'))}
+function guide(){page(guide,homeBtn()+'<p class="brief">'+tr('1F 樂彩館 · 美妝與咖啡　/　2F 樂漾館 · 服飾與鞋包　/　3F 樂遊館 · 書店與玩具|1F Beauty & cafés · 2F Fashion · 3F Books & toys|1F コスメ・カフェ　2F 服飾　3F 書店・玩具')+'</p>'+'<h2>'+tr(manual)+'</h2><p>'+tr('撐到倒數結束。獵人碰到你就出局，最後 90 秒獵人體力無限。快走消耗 40 秒體力後的喘氣聲會引來獵人。|Survive the timer. A touch ends your run. Hunters have unlimited stamina in the last 90 seconds. After 40 seconds of effort they can hear your breathing.|制限時間まで逃げ切ろう。接触で脱落。最後の90秒はハンターの体力無限。40秒分の体力を使うと息遣いで気づかれる。')+'</p><p>'+tr('黃色箱子補球或金牌。向地面滾球引開看得見球或 10 公尺內的獵人。金牌自動抵銷一次捕獲。青色階梯直接走上去，紫色電梯按 F 呼叫。|Gold cases give balls or medals. Roll a ball to divert hunters in sight or within 10 m. A medal blocks one capture. Walk onto cyan stairs or call purple lifts with F.|金色の箱からボールかメダルを入手。ボールを転がして、視認したハンターや10m以内のハンターを誘導。メダルは一度確保を防ぐ。水色の階段は徒歩、紫のエレベーターはF。')+'</p><p>'+tr('獵人模式請碰觸所有逃亡者。必須撿球，不能搭電梯。手機用左搖桿，右側滑動轉向。|As a hunter, tag every runner. Fetching balls is mandatory. No lifts. Touch devices use the left stick and swipe to look.|ハンターは全員を捕まえよう。ボール回収は強制。エレベーター禁止。左スティックで移動、スワイプで視点操作。')+'</p><p>WASD / Shift / Ctrl　'+tr('移動、快走、蹲下|Move, rush, crouch|移動・速歩・しゃがむ')+'<br>Z X / R / F　'+tr('探頭、回頭、互動|Lean, look back, use|覗く・振り返る・使う')+'<br>Q E / M / Esc　'+tr('滾球、地圖、暫停|Roll, map, pause|投球・地図・停止')+'</p>'+btn(play,'setup()','primary'))}
 function historyPage(){page(historyPage,homeBtn()+'<h2>'+tr(records)+'</h2>'+scores.map(s=>'<label>'+s.date+'　'+s.mode+'<b>'+(s.win?'★ ':'')+timeStr(s.t)+'　'+s.m+' m</b></label>').join('')+'<p>NXLabTW　 /　 Three.js r160 · MIT</p>')}
 const modes=['SOLO','SQUAD','GROUP','CUSTOM','EXPLORE','HUNTER']
 function setup(){
  let i=modes.indexOf(chosen),des=['獨自對抗 2 名獵人|Alone against 2 hunters|1人対ハンター2人','4 人小隊 · 4 名獵人|4 runners · 4 hunters|4人対ハンター4人','20 人逃亡 · 5 名獵人|20 runners · 5 hunters|20人対ハンター5人','自訂規則及分享|Edit and share rules|ルールを共有','無限時間 · 自由探索|Explore without a timer|時間無制限で探索','化身獵人 · 追捕逃亡者|Hunt the runners|ハンターとして追跡']
- page(setup,homeBtn()+'<h2>'+tr('選擇模式|Choose a mode|モード選択')+'</h2><div class="grid">'+modes.map((m,j)=>btn('<small>0'+(j+1)+'</small>'+m+'<span>'+tr(des[j])+'</span>','choose('+j+')',i===j?'selected':'')).join('')+'</div>'+
- (i===3?btn('編輯與分享|Edit & share|編集と共有','editor()'):i===4?'':'<div class="row">'+['簡單|Easy|簡単','普通|Normal|普通','困難|Hard|難しい'].map((v,j)=>btn(v,'difficulty='+j+';setup()',j===difficulty?'selected':'')).join('')+'</div><div class="row">'+[5,10,20,30,45].map(n=>btn(n+' min','duration='+n+';setup()',n===duration?'selected':'')).join('')+'</div>')+'<div class="row">'+btn('進入商場 →|Enter mall →|入場する →','launch()','primary')+'</div>')
+ page(setup,homeBtn()+'<h2>'+tr('選擇模式|Choose a mode|モード選択')+'</h2><div class="brief">'+tr('宜蘭新月廣場 · 三層改編地圖　/　非官方|LUNA PLAZA · Unofficial three-floor adaptation|新月広場 · 非公式アレンジ')+'</div><div class="grid">'+modes.map((m,j)=>btn('<small>0'+(j+1)+'</small>'+m+'<span>'+tr(des[j])+'</span>','choose('+j+')',i===j?'selected':'')).join('')+'</div>'+
+ (i===3?btn('編輯與分享|Edit & share|編集と共有','editor()'):i===4?'':'<div class="row">'+['簡單|Easy|簡単','普通|Normal|普通','困難|Hard|難しい'].map((v,j)=>btn(v,'difficulty='+j+';setup()',j===difficulty?'selected':'')).join('')+'</div><div class="row">'+[5,10,20,30,45].map(n=>btn(n+' min','duration='+n+';setup()',n===duration?'selected':'')).join('')+'</div>')+'<div class="row">'+btn('進入商場 →|Enter mall →|入場する →','launch()','primary')+btn(manual,'guide()')+'</div><div class="brief">'+tr(i===5?'觸碰逃亡者即可捕獲。只能走青色階梯換樓，看到球須先撿球。|Tag runners. Take cyan stairs. Fetch visible balls first.|逃走者にタッチ。青の階段で移動し、ボールを先に回収。':'WASD 移動　Shift 快走　Q 或 E 滾球　F 開箱或叫電梯　M 地圖。手機用左搖桿，滑右側轉向。|WASD Move · Shift Rush · Q or E Roll · F Use · M Map. Touch: left stick, swipe right side to look.|WASD 移動　Shift 速歩　Q / E 投球　F 使用　M 地図。左スティックで移動、右側で視点操作。')+'</div>')
 }
 function choose(i){chosen=modes[i];setup()}
 function fields(obj,schema,cb){return '<div class="columns">'+Object.entries(schema).map(([k,[d,l,h,label]])=>'<label>'+tr(label)+'<input type="number" min="'+l+'" max="'+h+'" value="'+obj[k]+'" onchange="'+cb+'(this,\''+k+'\')"></label>').join('')+'</div>'}
@@ -39,7 +39,7 @@ function options(back=false){page(()=>options(back),btn('←',back?'pause()':'ho
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()}
 function launch(retry=false){
  let [r,h]=[[1,2],[4,4],[20,5],[20,5],[1,1],[20,5]][modes.indexOf(chosen)]
- let v=chosen==='CUSTOM'?custom:{runners:r,hunters:h,minutes:duration,speed:[6,4,3][difficulty],hunt:+(chosen==='HUNTER')}
+ let v=chosen==='CUSTOM'?custom:{runners:r,hunters:h,minutes:duration,speed:[7,5,4][difficulty],hs:[5,6,7][difficulty],hunt:+(chosen==='HUNTER')}
  if(retry)v=lastRun
  startWorld(chosen,v);lastRun=cfg
  try{initScene()}catch(e){console.error(e);page(home,homeBtn()+'<h2>WebGL unavailable</h2>');return}
@@ -93,7 +93,12 @@ function audioAt(p,k){
  g.connect(pan);if(noise)source.start(time,random()*.4);else source.start(time)
  source.stop(time+duration+.01)
  }
- if(k==='shoe'||k==='step'){
+ if(k==='pulse'){
+ let v=.13+.42*p.threat
+ layer(0,.24,101,44,v);layer(.123,.21,85,37,v*.72)
+ layer(0,.58,160,74,v*.21,true,.045)
+ layer(0,.69,48,38,v*.33,false,.08)
+ }else if(k==='shoe'||k==='step'){
  let hard=k==='shoe',amp=p.low?.25:1
  layer(0,.19,(hard?154:105)*pitch,46,.31*amp)
  layer(0,.085,hard?3800:980,510,(hard?.57:.29)*amp,true)

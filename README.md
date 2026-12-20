@@ -1,8 +1,8 @@
 # Time2Escape
 
-![a shopping mall](cover.png)
+![a playable interpretation of Yilan’s Luna Plaza (新月廣場)](cover.png)
 
-A first-person chase through three floors of a shopping mall. Survive until the clock reaches zero, or play as a hunter. All other characters run locally. No sign-in, server database or CDN is required.
+A first-person chase through three floors of a playable interpretation of Yilan’s Luna Plaza (新月廣場). Survive until the clock reaches zero, or play as a hunter. All other characters run locally. No sign-in, server database or CDN is required.
 
 ## Play
 
@@ -32,3 +32,5 @@ Run `node test.cjs` with Node 22+ to check rules, navigation, translations, conf
 The character rigs and mall geometry are procedural. Stairs are continuous ramps with visible steps. Lifts use timed floor selection. This build has no network multiplayer.
 
 Original work © 2026 NeuralNexusLab. All Rights Reserved. Three.js r160 is included under the MIT license in THREE-LICENSE.txt.
+
+The three floors adapt the real retail categories. Corridors and obstacles are designed for gameplay. Unofficial, unaffiliated project. Default runner/hunter speeds in m/s are 7/5 (Easy), 5/6 (Normal), 4/7 (Hard). Use Q or E to roll. Mouse clicks only capture the pointer during keyboard play.

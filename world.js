@@ -2,7 +2,7 @@
 const {sin,cos,atan2,hypot,PI,abs,min,max,floor,random}=Math,clamp=(n,a,b)=>max(a,min(n,b))
 const dist=(a,b)=>a.f===b.f?hypot(a.x-b.x,a.z-b.z):Infinity, angle=(a,b)=>atan2(b.x-a.x,b.z-a.z), point=(x,z,f)=>({x,z,f})
 const spec={
- runners:[20,1,50,'逃亡者|Runners|逃走者'],hunters:[5,1,15,'獵人|Hunters|ハンター'],minutes:[10,1,120,'時間 min|Time min|時間 分'],prep:[30,0,120,'準備 s|Prep s|準備 秒'],speed:[4,1,10,'快走 m/s|Speed m/s|速歩 m/s'],hs:[4,1,10,'追捕 m/s|Chase m/s|追跡 m/s'],energy:[60,0,300,'體力 s|Energy s|体力 秒'],he:[100,0,300,'獵人體力 s|Hunter energy s|ハンター体力'],regen:[1,0,5,'恢復倍率|Recovery|回復倍率'],sight:[35,5,150,'視距 m|Sight m|視距離 m'],vision:[100,10,360,'視角 °|Vision °|視野 °'],peek:[50,0,100,'探頭 %|Peek %|覗く %'],light:[40,5,100,'照明 %|Lighting %|照明 %'],open:[45,0,100,'開店 %|Open shops %|開店 %'],boxes:[1,0,10,'每層寶箱|Cases / floor|各階の箱'],cool:[30,1,300,'冷卻 s|Respawn s|再配置 秒'],chance:[25,0,100,'金牌 %|Medal %|メダル %'],limit:[3,0,20,'球上限|Ball limit|ボール上限'],medals:[1,0,10,'金牌上限|Medal limit|メダル上限'],initial:[1,0,20,'起始球|Initial balls|初期ボール'],rush:[90,0,600,'狂暴 s|Frenzy s|暴走 秒'],seed:[0,0,999999,'地圖種子|Map seed|シード'],hunt:[0,0,1,'扮演獵人 1|Hunter role 1|ハンター役 1']}
+ runners:[20,1,50,'逃亡者|Runners|逃走者'],hunters:[5,1,15,'獵人|Hunters|ハンター'],minutes:[10,1,120,'時間 min|Time min|時間 分'],prep:[30,0,120,'準備 s|Prep s|準備 秒'],speed:[5,1,10,'快走 m/s|Speed m/s|速歩 m/s'],hs:[6,1,10,'追捕 m/s|Chase m/s|追跡 m/s'],energy:[60,0,300,'體力 s|Energy s|体力 秒'],he:[100,0,300,'獵人體力 s|Hunter energy s|ハンター体力'],regen:[1,0,5,'恢復倍率|Recovery|回復倍率'],sight:[47,5,150,'視距 m|Sight m|視距離 m'],vision:[138,10,360,'視角 °|Vision °|視野 °'],peek:[50,0,100,'探頭 %|Peek %|覗く %'],light:[40,5,100,'照明 %|Lighting %|照明 %'],open:[45,0,100,'開店 %|Open shops %|開店 %'],boxes:[1,0,10,'每層寶箱|Cases / floor|各階の箱'],cool:[30,1,300,'冷卻 s|Respawn s|再配置 秒'],chance:[25,0,100,'金牌 %|Medal %|メダル %'],limit:[3,0,20,'球上限|Ball limit|ボール上限'],medals:[1,0,10,'金牌上限|Medal limit|メダル上限'],initial:[1,0,20,'起始球|Initial balls|初期ボール'],rush:[90,0,600,'狂暴 s|Frenzy s|暴走 秒'],seed:[0,0,999999,'地圖種子|Map seed|シード'],hunt:[0,0,1,'扮演獵人 1|Hunter role 1|ハンター役 1']}
 function clean(v={}){return Object.fromEntries(Object.entries(spec).map(([k,[d,l,h]])=>[k,Number.isInteger(v[k])?clamp(v[k],l,h):d]))}
 function checksum(s){let h=7;for(let c of s)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h.toString(36)}
 function encode(o){let s=Object.values(clean(o)).map(x=>x.toString(36)).join('.');return 'T2E-1-'+s+'-'+checksum(s)}
@@ -31,16 +31,30 @@ function mall(f){
  for(let x of [32,36,40,44,48])for(let z of [24.5,35.5])add(x,z,.05,.05,1.08,0xacbac8)}
  let n=0
  for(let s of [1,-1])for(let i=0;i<6;i++){
- let x=10+i*12,z=s>0?7:53,front=z+s*6,c=pick([0x965941,0x336169,0x635769,0x404960,0x86504b]),open=rnd()*100<cfg.open
- wall(x-6,z,.35,12,4.9,c);wall(x+6,z,.35,12,4.9,c)
+ let x=10+i*12,z=s>0?7:53,front=z+s*6,c=pick([[0x684b42,0x413739,0x85664a],[0x314044,0x463848,0x574a45],[0x22333c,0x473528,0x403531]][f]),open=rnd()*100<cfg.open
+ // Larger anchor stores span two or three bays, with connecting aisles.
+ let divisions=[[0,1,2,4,5,6],[0,2,3,4,6],[0,1,3,6]][f]
+ if(divisions.includes(i))wall(x-6,z,.35,12,4.9,c)
+ if(i===5)wall(x+6,z,.35,12,4.9,c)
  wall(x,front,4,.45,4.9,c)
  add(x,front,12,.6,1.3,c,3.4)
  add(x,front+s*.35,11.8,.13,.07,0xffdfaa,3.36,1)
  signs.push([x,front+s*.34,4,s,n++])
  for(let k of [-1,1]){
  if(!open){wall(x+k*4,front,4,.1,1,0,true);add(x+k*4,front,4,.08,.12,0xff2935,.93);for(let j of [2.2,5.8])add(x+k*j,front,.12,.12,1,0xcccccc)}
- wall(x+k*3,z,1.2,5,f===2?1:1.55,0x383340)
- for(let a=-2;a<=2;a++)add(x+k*3,z+a,1,.72,.5,pick([0xcb7949,0xfaf4d0,0x3e8995,0x933047]),f===2?1:1.55)
+ if(f===2&&i>=3){
+ wall(x+k*3,z,1.1,6,2.1,0x654731)
+ for(let row=0;row<5;row++)for(let book=0;book<24;book++){
+ add(x+k*3,z-2.86+book*.246,1.14,.219,.31,[0x7a957f,0xa4967f,0xcc973f,0x72342e,0xb9b6ac,0x284560][(book*7+row+i)%6],.13+row*.4)}
+ }else if(f===1){
+ wall(x+k*3,z,1.15,5,1.74,0,true)
+ for(let side of [-1,1])add(x+k*3,z+side*2.44,.085,.085,1.82,0x999899)
+ add(x+k*3,z,.09,5,.08,0xcccccc,1.78)
+ for(let a=-9;a<=9;a++)add(x+k*3,z+a*.25,.85,.2,1.05,[0xb29275,0x464353,0x879089,0x5d2733][floor((a+9)/5)],.56)
+ }else{
+ wall(x+k*3,z,1.2,5,f===2?1:1.18,0x383340)
+ for(let a=-2;a<=2;a++)add(x+k*3,z+a,1,.72,.5,pick([0xcb7949,0xfaf4d0,0x3e8995,0x933047]),f===2?1:1.18)
+ }
  }
  add(x,z,8,.3,.05,0xffe2ba,4.8,1)
  }
@@ -54,12 +68,22 @@ function mall(f){
  wall(x,z,1.25,1.25,4.95,0x9d9185)
  for(let y of [.1,4.2])add(x,z,1.34,1.34,.14,0xffdc9d,y,1)
  }
- for(let x of [11,69,35,45])for(let z of [19,41]){
+ for(let x of [[11,69,35,45],[10,70,30,48],[12,68,33,46]][f])for(let z of [19,41]){
  let h=f===1?1.85:1.12
  wall(x,z,6,1.6,h,0x724c40);add(x,z,6.1,1.7,.1,0xecd5b9,h)
  wall(x+(rnd()<.5?-2.4:2.4),z+(z<30?2:-2),1.2,3,h,0x734d42)
  }
- for(let x of [10,15,65,70])for(let z of [26,34]){
+ if(f===0){
+ for(let x of [9,69])for(let z of [27,32]){
+ wall(x,z,4,1.25,1.14,0x25262d)
+ add(x,z,4.05,1.28,.08,0xf4d9b2,1.14,1)
+ for(let j=-5;j<=5;j++){add(x+j*.31,z,.16,.21,.26,0xcf997b,1.22);add(x+j*.31,z,.095,.12,.078,0xd1bd88,1.48)}
+ }
+ }else if(f===1){
+ for(let x of [10,68])for(let z of [26,30,34]){
+ wall(x,z,5.6,1.25,1.38,0x733f31)
+ for(let j=-2;j<=2;j++)add(x+j,z,.88,.97,.23,[0xcbac89,0x93aebb,0x393b46][(j+2)%3],1.38)}
+ }else for(let x of [10,15,65,70])for(let z of [26,34]){
  wall(x,z,1.6,2,1.1,0x554237);add(x,z,1.8,2.1,.12,0xc69d67,1.1)
  if(f===2)wall(x,z+2,1,1,.8,0xb44430)
  }

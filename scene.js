@@ -17,18 +17,18 @@ function resize(){
 function initScene(){
  if(!renderer){renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:false,powerPreference:'high-performance'});window.addEventListener('resize',resize)}
  if(scene){let old=new Set;scene.traverse(o=>{if(o.geometry)old.add(o.geometry);if(o.material){old.add(o.material);if(o.material.map)old.add(o.material.map)}});old.forEach(o=>o.dispose())}
- scene=new T.Scene;scene.background=new T.Color(0x566c81);scene.fog=new T.FogExp2(0x263249,.016)
+ scene=new T.Scene;scene.background=new T.Color(0x566c81);scene.fog=new T.FogExp2(0x141f30,.021)
  camera=new T.PerspectiveCamera(prefs.fov,1,.045,145);scene.add(camera);resize()
  let power=cfg.light/44
- scene.add(new T.HemisphereLight(0xe1ecff,0xa09083,1.17*power))
- let sun=new T.DirectionalLight(0xffebce,1.52*power);sun.position.set(4,10,3);scene.add(sun)
+ scene.add(new T.HemisphereLight(0xd2e5ff,0xae887a,1.07*power))
+ let sun=new T.DirectionalLight(0xffe2bb,1.69*power);sun.position.set(4,10,3);scene.add(sun)
  const glow=color=>new T.MeshBasicMaterial({color}),metal=new T.MeshStandardMaterial({color:0xabb6bb,metalness:.35,roughness:.24})
  function batch(items,mat){
  if(!items.length)return
  let inst=new T.InstancedMesh(new T.BoxGeometry(),mat,items.length),m=new T.Matrix4
  items.forEach(({x,y,z,w,h,d,color},i)=>{inst.setMatrixAt(i,m.makeScale(w,h,d).setPosition(x,y+h/2,z));inst.setColorAt(i,new T.Color(color))});scene.add(inst)}
  let pool=[],lights=[]
- const shops=['MAISON','Nº 06','L U M E','ASTER','ORBIT','A U R A','MOTIF','NORD','KIRI','OAK & INK','FORM','ATLAS','STUDIO','SORA','FIELD','LAYER','NEON','MUSE','UNION','WAVE','ISLAND','VISTA','NOVA','RAY','CINEMA','NOODLE','C A F É','ARCADE','RAMEN','MINT','BISTRO','PLAY','SUSHI','TEA','BON','NIGHT']
+ const shops=['香氛選品','珠寶 · JEWELRY','美妝 · BEAUTY','精品配件','咖啡 · CAFÉ','輕食餐廳','生活雜貨','腕錶 · WATCH','彩妝 · MAKEUP','護膚 · SKIN','烘焙 · BAKERY','和食','服飾 · STYLE','女裝 · WOMEN','鞋履 · SHOES','生活選品','男裝 · MEN','丹寧 · DENIM','衣飾 · WEAR','配件 · BAGS','日用雜貨','家居 · HOME','童裝 · KIDS','旅行用品','影城售票','戶外 · OUTDOOR','運動用品','書店 · BOOKS','文具 · PAPER','閱讀區','玩具 · TOYS','親子生活','童鞋 · KIDS','書店 · BOOKS','雜誌 · PRESS','生活工藝']
  function plaque(x,y,z,a,text,w,h,col='#fff2ca',bg='#181f2a'){
  let tex=paint(512,96,c=>{c.fillStyle=bg;c.fillRect(0,0,512,96);c.font='bold 54px Arial';c.fillStyle=col;c.textAlign='center';c.fillText(text,256,67,486)})
  let o=mesh(scene,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}),x,y,z);o.rotation.y=a}
@@ -37,18 +37,23 @@ function initScene(){
  for(let o of L.items)(o.type?lights:pool).push({...o,y:Y+o.y})
  for(let [x,z,y,s,n] of L.signs)plaque(x,Y+y,z,s>0?0:PI,shops[f*12+n],4.6,.85)
  for(let x of [4.6,75.4])plaque(x,Y+2.8,30,x<40?PI/2:-PI/2,'LIFT   /   0'+(f+1),2.2,.46,'#7fffe4')
- for(let z of [21,39])for(let s of [1,-1])plaque(40,Y+3.6,z+.04*s,s<0?PI:0,'↖   '+(f+1)+'F    /    '+['ATRIUM','FASHION','CINEMA'][f]+'   ↗',5.3,.91)
+ for(let z of [21,39])for(let s of [1,-1])plaque(40,Y+3.6,z+.04*s,s<0?PI:0,'↖   '+(f+1)+'F    /    '+['樂彩館  BEAUTY','樂漾館  STYLE','樂遊館  PLAY'][f]+'   ↗',5.3,.91)
  let tex=paint(2048,1536,c=>{
- c.fillStyle='#767680';c.fillRect(0,0,2048,1536)
+ c.fillStyle=['#887d74','#63717c','#645c5b'][f];c.fillRect(0,0,2048,1536)
  for(let i=0;i<55000;i++){c.fillStyle='rgba(232,215,192,.06)';c.fillRect(random()*2048,random()*1536,random()*5,1)}
  c.scale(25.6,25.6)
  for(let i=0;i<80;i+=2)for(let j=0;j<60;j+=2){c.strokeStyle='#232b3680';c.lineWidth=.026;c.strokeRect(i,j,2,2)}
- for(let z of [14,22,38,46]){c.fillStyle='#ceb896';c.fillRect(0,z,80,.09)}
+ for(let z of [14,22,38,46]){c.fillStyle='#d2ac72';c.fillRect(0,z,80,.09)}
  for(let o of L.items)if(o.type&&o.y>3){let grad=c.createRadialGradient(o.x,o.z,0,o.x,o.z,5);grad.addColorStop(0,'#ffedcc66');grad.addColorStop(1,'#ffffef00');c.fillStyle=grad;c.fillRect(o.x-5,o.z-5,10,10)}
  for(let z of [13.5,46.5,24,36]){
  let g=c.createLinearGradient(0,z-2,0,z+2)
  g.addColorStop(0,'#fff1d100');g.addColorStop(.5,'#fff1d12b');g.addColorStop(1,'#fff1d100')
  c.fillStyle=g;c.fillRect(0,z-2,80,4)
+ }
+ for(let x of [7,19,31,49,63,73])for(let z of [16,23,37,44]){
+ let halo=c.createRadialGradient(x,z,0,x,z,4)
+ halo.addColorStop(0,'#ffc78190');halo.addColorStop(1,'#ffc78100')
+ c.fillStyle=halo;c.fillRect(x-4,z-4,8,8)
  }
  for(let b of L.walls)if(!b.glass){c.fillStyle='#121621c9';c.shadowBlur=20;c.shadowColor='#090911';c.fillRect(b.x-b.w/2-.06,b.z-b.d/2-.06,b.w+.12,b.d+.12)}
  })
@@ -74,9 +79,9 @@ function initScene(){
  c.fillStyle=g;c.fillRect(0,0,384,576)
  c.strokeStyle='#ffffff7a';c.lineWidth=2
  for(let j=0;j<27;j++){c.beginPath();c.ellipse(192,275,142,65+j*2,j*.14,0,PI*2);c.stroke()}
- c.fillStyle='#faf6e8';c.font='bold 36px Arial';c.fillText(['01 / ATRIUM','02 / STYLE','03 / CINEMA'][f],25,61)
- c.font='bold 56px Arial';c.fillText(['ORBIT','NOCTURNE','AFTER 9'][f],25,501,338)
- c.font='20px Arial';c.fillText('FALL     /     WINTER     2026',25,546)
+ c.fillStyle='#faf6e8';c.font='bold 36px Arial';c.fillText(['01 / 樂彩館','02 / 樂漾館','03 / 樂遊館'][f],25,61)
+ c.font='bold 56px Arial';c.fillText(['新月廣場','LUNA','YILAN'][f],25,501,338)
+ c.font='20px Arial';c.fillText('LUNA PLAZA     /     YILAN',25,546)
  })
  mesh(scene,new T.PlaneGeometry(1.58,2.37),new T.MeshBasicMaterial({map:art}),x,Y+1.42,z+d*.17).rotation.y=d>0?0:PI
  }
@@ -97,6 +102,35 @@ function initScene(){
  for(let z of [24.5,35.5])block(scene,40,Y+.55,z,17,1,.04,glass)
  for(let x of [31.5,48.5])block(scene,x,Y+.55,30,.04,1,11,glass)
  }
+ }
+ // Suspended crescent and concentric luminaires above the central gallery.
+ let moon=new T.Shape()
+ moon.absarc(0,0,1.88,PI*.29,PI*1.71,false)
+ moon.quadraticCurveTo(-1.62,-.08,1.88*cos(PI*.29),1.88*sin(PI*.29))
+ let pendant=mesh(scene,new T.ExtrudeGeometry(moon,{depth:.14,bevelThickness:.04,bevelSize:.045,bevelSegments:3,curveSegments:50}),glow(0xffe3a0),40,8.66,30)
+ pendant.rotation.z=-.35
+ for(let j=0;j<4;j++){
+ let ring=mesh(scene,new T.TorusGeometry(2.7+j*.83,.041,8,96),glow(j%2?0xf0ca85:0xfff1cf),40,11.8+j*.62,30)
+ ring.rotation.x=PI/2+.13*sin(j*2)
+ }
+ for(let x of [38.9,40.1])block(scene,x,12.4,30,.014,5,.014,metal)
+ for(let z of [24.48,35.52])for(let f of [1,2]){
+ let side=z<30?-1:1
+ block(scene,40,H*f-.33,z,17,.65,.14,0x342832)
+ block(scene,40,H*f-.62,z,.01,.01,.01,metal)
+ block(scene,40,H*f-.64,z,17,.046,.17,glow(0xffdc9a))
+ plaque(40,H*f-.31,z-side*.09,side<0?0:PI,'新 月 廣 場     L U N A   P L A Z A',4.1,.55,'#ffdf98','#342832')
+ }
+ for(let x of [31.5,48.5])for(let f of [1,2]){
+ block(scene,x,H*f-.33,30,.14,.65,11,0x342832)
+ block(scene,x,H*f-.64,30,.17,.046,11,glow(0xffdc9a))
+ }
+ for(let f=0;f<3;f++)for(let z of [14,46])for(let x=5;x<79;x+=4){
+ lights.push({x,y:5*f+4.64,z,w:.19,d:.19,h:.065,color:0xffebbd})
+ }
+ for(let f=0;f<3;f++){
+ let l=new T.PointLight(0xffd6a3,58*power,18,2)
+ l.position.set(40,f*5+4.2,30);scene.add(l)
  }
  batch(pool,new T.MeshStandardMaterial({roughness:.54}));batch(lights,glow(0xffffff))
  block(scene,40,15.15,30,80,.25,60,0x282d3a)
@@ -251,14 +285,14 @@ function draw(list,idx,rewind=false){
  eye=height(p)+rig.eye+bob*cos(stride*2)+breathe
  camera.position.set(p.x-sway*cos(a),eye,p.z+sway*sin(a))
  camera.rotation.set((p===me?pitch:0)+bob*.21*sin(stride*2)+kick*.056,a+PI,-lean*.16+bob*.31*sin(stride)+shake*rig.bank,'YXZ')
- let targetFov=prefs.fov+(run*6+kick*2)*shake-(keys.aim?7:0)
+ let targetFov=prefs.fov+(run*7+kick*2+(p.threat||0)*3)*shake
  if(abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*.1;camera.updateProjectionMatrix()}
  if(topView){camera.position.set(p.x,height(p)+4.5,p.z);camera.rotation.set(-PI/2,PI,0,'YXZ')}
- let release=clamp((elapsed-(p.release??-1))/.52,0,1)
- hand.visible=!rewind&&p===me&&!p.h&&!p.dead&&!topView
+ let release=clamp((elapsed-(p.release??-1))/.65,0,1)
+ hand.visible=!rewind&&p===me&&!p.h&&!p.dead&&!topView&&p.ball>0&&release>.62
  let armPulse=sin(release*PI)
- hand.children[1].visible=!!p.ball&&release>.65
- hand.position.set(-.035+bob*.75*cos(stride)-armPulse*.12,-.066+.007*cos(t*2)+bob*sin(stride)-armPulse*.13-(p.ball?0:.04),-.026-armPulse*.29)
+ hand.children[1].visible=true
+ hand.position.set(-.035+bob*.75*cos(stride)-armPulse*.12,-.107+.007*cos(t*2)+bob*sin(stride)-armPulse*.38,-.026-armPulse*.29)
  hand.rotation.z=.06+shake*rig.bank+run*.08*sin(stride)
  renderer.render(scene,camera)
 }

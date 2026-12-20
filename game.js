@@ -11,6 +11,8 @@ function startWorld(m,options){
  p.x=h?36+i%8:40+((i+4)%9-4)*.8
  p.z=h?24.7-floor(i/8)*.85:36.4-floor(i/9)*.83
  if(!h)for(let L of levels)for(let j=0;j<cfg.boxes;j++)p.crates.push({...pick(L.spots),time:0})
+ p.nextFloor=h?8+(i%3)*6:4+(i%5)*3
+ if(!h&&i>0&&i%3)p.transfer=i%3
  people.push(p);return p}
  for(let i=0;i<cfg.runners;i++)spawn(false,i)
  if(m!=='EXPLORE')for(let i=0;i<cfg.hunters;i++)spawn(true,i)
@@ -22,7 +24,9 @@ function sound(p,r,k){
  audioAt(p,k)
 }
 function roll(p,a=p.a){
- if(!p.ball||p.dead||p.h||p.ramp||p.lastRoll>elapsed)return
+ if(!p.ball||p.dead||p.h||p.ramp||p.lastRoll>elapsed){
+ if(p===me&&!p.h&&!p.dead)notice(tr(p.ramp?'請離開階梯再滾球|Leave stairs to roll|階段では使えません':'沒有可用的球|No ball ready|ボールなし'));return
+ }
  p.ball--;p.lastRoll=elapsed+.52;p.release=elapsed
  balls.push({...point(p.x,p.z,p.f),vx:sin(a)*5,vz:cos(a)*5,age:0})
  if(p===me)stats.rolls++;audioAt(p,'roll')
@@ -46,35 +50,54 @@ function use(){
 }
 function ride(f){if(!lift||lift.t>0||dist(me,lift)>3.2||me.h||me.dead)return
  Object.assign(me,point(lift.x<40?5.4:74.6,30,f));lift=null;sound(me,25,'bell')}
+// Trace from eye level to head, shoulders and torso. A floor only opens at the atrium.
+function visiblePart(a,b,offset,h){
+ let dx=b.x-a.x+cos(b.a||0)*offset,dz=b.z-a.z-sin(b.a||0)*offset
+ let y=height(a)+1.65,dy=height(b)+h-y,n=Math.ceil(hypot(dx,dz,dy)*5)
+ for(let i=1;i<n;i++){
+ let u=i/n,x=a.x+u*dx,z=a.z+u*dz,alt=y+u*dy,f=floor(alt/H),local=alt-f*H
+ if(f<0||f>2)return false
+ if((local<.18||local>H-.18)&&!(abs(x-40)<8.5&&abs(z-30)<5.5))return false
+ if(blocked(f,x,z,0,max(.01,local)))return false
+ }
+ return true
+}
 function sees(a,b){
- let d=dist(a,b)
- return d<cfg.sight&&d<Infinity&&(d<1||cos(angle(a,b)-a.a)>cos(a.view*PI/360))&&clear(a,b,b.low?.85:1.54)
+ let d=hypot(a.x-b.x,a.z-b.z),person=b.id!==undefined
+ if(d>cfg.sight||abs(a.f-b.f)>1)return false
+ let vision=person&&a.target===b.id&&a.seen?max(185,a.view):a.view
+ if(d>1.35&&cos(angle(a,b)-a.a)<cos(vision*PI/360))return false
+ if(!person)return a.f===b.f&&clear(a,b,.15)
+ let top=b.low?1.13:1.79
+ return visiblePart(a,b,0,top)||visiblePart(a,b,.205,top-.25)||visiblePart(a,b,-.205,top-.25)
 }
 function decide(p){
  let t,fast=false
  if(p.dead)t=point(40,36.4,0)
  else if(p.lock){t=p.lock;fast=true}
  else if(p.h){
- let targets=people.filter(q=>!q.h&&!q.dead&&q.immune<=0&&sees(p,q)).sort((a,b)=>dist(a,p)-dist(b,p))
- let q=targets.find(q=>q.id===p.target&&dist(q,p)<dist(targets[0],p)+3)||targets[0]
+ let rank=q=>hypot(q.x-p.x,q.z-p.z)+(q.f===p.f?0:22)
+ let targets=people.filter(q=>!q.h&&!q.dead&&q.immune<=0&&sees(p,q)).sort((a,b)=>rank(a)-rank(b))
+ let q=targets.find(q=>q.id===p.target&&rank(q)<rank(targets[0])+3)||targets[0]
  if(q){
- if(!p.seen&&p.mood===3&&!frenzy&&q===me){p.wait=.8;line(q.ball?'你往這邊丟，我去拿，你再跑。|Roll it here. I’ll fetch it, then you go.|ここに転がして。拾うから、その間に逃げて。':'欸，不跑嗎？|Hey, not running?|あれ、逃げないの？')}
+ p.transfer=null
+ if(!p.seen&&p.mood===3&&!frenzy&&q===me){line(q.ball?'你往這邊丟，我去拿，你再跑。|Roll it here. I’ll fetch it, then you go.|ここに転がして。拾うから、その間に逃げて。':'欸，不跑嗎？|Hey, not running?|あれ、逃げないの？')}
  let close=dist(p,q),flank=people.some(o=>o.h&&o.id<p.id&&o.seen&&o.target===q.id&&!o.lock&&dist(o,p)<23)
  let time=clamp(close/7,.12,flank?1.8:.84)
  let vx=q.vx||sin(q.a)*(q.gait||0),vz=q.vz||cos(q.a)*(q.gait||0)
- if(close<3)time=0
+ if(close<4||q.f!==p.f)time=0
  let predicted=point(q.x+vx*time,q.z+vz*time,q.f)
- if(flank&&close>6){
+ if(flank&&close>6&&close<24){
  let side=sin(angle(p,q)-q.a)>0?1:-1
  predicted.x+=side*cos(q.a)*2.4;predicted.z-=side*sin(q.a)*2.4
  }
  t=blocked(q.f,predicted.x,predicted.z,.4)||!clear(q,predicted,0,.25)?point(q.x,q.z,q.f):predicted
  if(q.ramp){let up=q.f===q.ramp.f;t=point(q.ramp.x,up?36:24,q.ramp.f+(up?1:0))}
- if(p.target!==q.id)p.route=[]
- p.target=q.id;p.memory={...t,until:elapsed+9};p.search=null;fast=true
+ if(p.target!==q.id||!p.seen)p.route=[]
+ p.chaseUntil=elapsed+3;p.target=q.id;p.memory={...t,until:elapsed+12};p.search=null;fast=true
  }else{
  let e=events.findLast(e=>dist(p,e)<e.r*(clear(p,e)?1:.55))
- if(e&&!p.seen&&p.heard!==e){p.heard=e;p.memory={...e,until:elapsed+7};p.search=null;p.route=[]}
+ if(e&&!p.seen&&p.heard!==e&&!(p.chaseUntil>elapsed)){p.heard=e;p.memory={...e,until:elapsed+7};p.search=null;p.route=[]}
  if(p.memory?.until>elapsed){
  if(dist(p,p.memory)>1.3&&!p.search){t=p.memory;fast=true}
  else{
@@ -102,10 +125,21 @@ function decide(p){
  let score=dist(s,h)-d*.5+(clear(p,s,0,.29)?7:0)
  if(score>best){best=score;t=s}}
  p.flee=t;p.until=elapsed+1.5
- }else if(p.until>elapsed){t=p.flee;fast=true}
+ if(p.transfer==null&&dist(h,p)<12&&rnd()<.34)p.transfer=p.f===1?(rnd()<.5?0:2):1
+ if(p.transfer!=null&&dist(h,p)>3)t=point(40,22,p.transfer)
+ }else if(p.transfer!=null)t=point(40,22,p.transfer)
+ else if(p.until>elapsed){t=p.flee;fast=true}
  else if(p.ball<cfg.limit||p.gold<cfg.medals){
  chest(p);if(p.mood===1||!p.ball)t=p.crates.find(c=>!c.time&&c.f===p.f)
  }
+ }
+ if(!p.dead&&!p.lock&&!p.ramp&&!p.seen&&elapsed>p.nextFloor&&(!p.h||!(p.memory?.until>elapsed))&&!(p.until>elapsed)){
+ if(p.transfer==null){
+ let options=[0,1,2].filter(f=>f!==p.f)
+ let load=f=>people.filter(q=>q!==p&&q.h===p.h&&(q.transfer??q.f)===f).length
+ p.transfer=options.sort((a,b)=>load(a)-load(b))[0]
+ }
+ t=point(40,22,p.transfer)
  }
  if(!t){
  if(!p.goal||dist(p,p.goal)<1||p.change<elapsed){
@@ -120,14 +154,15 @@ function decide(p){
  }
  if(t.f!==p.f){
  let up=t.f>p.f,rs=ramps.filter(r=>r.f===(up?p.f:p.f-1))
- let r=rs.sort((a,b)=>abs(a.x-p.x)-abs(b.x-p.x))[0]
- t=point(r.x,up?24:36,p.f)
+ let cost=r=>hypot(r.x-p.x,(up?24:36)-p.z)+.28*abs(r.x-t.x)
+ let r=rs.sort((a,b)=>cost(a)-cost(b))[0]
+ t=point(r.x,up?24.5:35.5,p.f)
  if(dist(p,t)<.75){p.x=r.x;p.z=up?25.02:34.98;p.ramp=r;p.up=up;p.route=[];return}
  }
- p.fast=fast||p.h&&frenzy
+ p.fast=fast||p.h&&(frenzy||p.chaseUntil>elapsed)
  if(clear(p,t,0,.29)){p.dest=t;p.route=[]}
  else{
- if(!p.route.length||elapsed>p.repath){p.route=path(p,t);p.repath=elapsed+(p.lock||p.seen?.38:1.8)}
+ if(!p.route.length||elapsed>p.repath){p.route=path(p,t);p.repath=elapsed+(p.lock||p.seen?.22:1.1)}
  while(p.route.length&&dist(p,p.route.at(-1))<.32)p.route.pop()
  for(let j=max(0,p.route.length-6);j<p.route.length-1;j++){
  if(clear(p,p.route[j],0,.31)){p.route.length=j+1;break}}
@@ -135,16 +170,16 @@ function decide(p){
  }
  if(p.dest&&dist(p,p.dest)>.12){
  let a=angle(p,p.dest)
- if(p.h&&!p.fast&&cos(p.a-a)<.45&&rnd()*100<cfg.peek&&p.peek<=0){p.wait=.9;p.peek=4;p.lean=.28}
+ if(p.h&&!p.fast&&cos(p.a-a)<.45&&rnd()*100<cfg.peek&&p.peek<=0){p.wait=.36;p.peek=4;p.lean=.28}
  p.a=a}
 }
 function move(p,dt){
  p.move=0;p.wait-=dt;p.peek-=dt;p.immune-=dt;p.rest-=dt;p.noise-=dt;p.focus-=dt
- if(p.focus<=0){p.view=frenzy?cfg.vision:rnd()<.5?30:cfg.vision;p.focus=10}
+ p.view=cfg.vision
  if(p.wait<=0)p.lean=0
  for(let c of p.crates)if(c.time>0&&(c.time-=dt)<=0){let s=levels[c.f].spots,q=pick(s);for(let i=0;i<15&&dist(q,c)<6;i++)q=pick(s);Object.assign(c,q,{time:0})}
- if(p.h&&ready>0){p.gait=0;return}
- if(p.h&&frenzy)p.view=cfg.vision
+ if(p.h&&ready>0){if(p!==me&&p.id===cfg.runners+1)p.transfer=2;p.gait=0;p.think=0;p.nextFloor=elapsed+4+(p.id%3)*5;return}
+ if(p.h&&p!==me&&p.lean&&p.wait>0&&people.some(q=>!q.h&&!q.dead&&sees(p,q))){p.wait=0;p.think=0;p.lean=0}
  if(p.h&&!p.ramp&&p.wait<=0){
  if(!balls.includes(p.lock))p.lock=null
  if(!p.lock){p.lock=balls.find(b=>dist(p,b)<=10||sees(p,b)&&clear(p,b,.15));if(p.lock){p.think=0;p.route=[]}}
@@ -156,7 +191,7 @@ function move(p,dt){
  if(bot){
  if(p.ramp){p.a=p.up?0:PI;dz=p.up?1:-1}
  else{
- if((p.think-=dt)<=0){decide(p);p.think=p.lock?.075:p.seen?.105:.18+rnd()*.08}
+ if((p.think-=dt)<=0||p.dest&&dist(p,p.dest)<.15&&p.route.length){decide(p);p.think=p.lock?.06:p.h?(p.seen?.05:.085):.17+rnd()*.06}
  if(p.dest&&dist(p,p.dest)>.13&&!p.ramp){p.a=angle(p,p.dest);dx=sin(p.a);dz=cos(p.a)}
  }
  }else{
@@ -183,7 +218,10 @@ function move(p,dt){
  }
  if(p.ramp){
  p.x=clamp(x,p.ramp.x-1.18,p.ramp.x+1.18);p.z=z
- if(z<25||z>35){p.f=p.ramp.f+(z>35?1:0);p.progress=null;p.ramp=null;p.think=0;p.dest=null;p.route=[];p.z=z}
+ if(z<25||z>35){p.f=p.ramp.f+(z>35?1:0);p.progress=null;
+ if(p.transfer===p.f)p.transfer=null
+ p.nextFloor=p.transfer!=null?elapsed:elapsed+13+rnd()*13
+ p.goal=null;p.search=null;p.seen=false;p.crossings=(p.crossings||0)+1;p.ramp=null;p.think=0;p.dest=null;p.route=[];p.z=z}
  }else{
  let r=ramps.find(r=>abs(x-r.x)<1.23&&((p.f===r.f&&p.z<=25&&z>25)||(p.f===r.f+1&&p.z>=35&&z<35)))
  if(r){p.ramp=r;p.up=z>25&&z<30;p.z=z}
@@ -240,6 +278,15 @@ function tick(dt){
  let fr=max(0,1-.5*dt/max(.001,hypot(b.vx,b.vz)));b.vx*=fr;b.vz*=fr;b.age+=dt}
  balls=balls.filter(b=>b.age<60)
  for(let p of people)move(p,dt)
+ if(!me.dead&&!me.h&&ready<=0&&mode!=='EXPLORE'){
+ let danger=0
+ for(let h of people)if(h.h&&!h.lock&&h.wait<=0&&h.target===me.id&&(h.seen||h.chaseUntil>elapsed)){
+ let d=dist(h,me)
+ if(d<30)danger=max(danger,clamp(1-d/30,.16,1))
+ }
+ me.threat=(me.threat||0)+(danger-(me.threat||0))*(1-Math.exp(-dt*(danger?6:1.8)))
+ if(me.threat>.13&&elapsed>(me.pulseAt||0)){audioAt(me,'pulse');me.pulseAt=elapsed+1.04-.65*me.threat}
+ }
  if(!ready)for(let h of people)if(h.h&&!h.lock&&h.wait<=0)for(let p of people)if(!p.h&&!p.dead&&p.immune<=0&&hypot(h.x-p.x,h.z-p.z,height(h)-height(p))<.88&&(h.ramp||p.ramp||clear(h,p,0))){capture(h,p);break}
  if(elapsed>=nextFrame&&!me.dead){hist.push(people.map(p=>({...point(p.x,p.z,p.f),id:p.id,a:p.a,h:p.h,step:p.step,gait:p.gait,low:p.low,ramp:p.ramp,dead:p.dead,view:p.view})));if(hist.length>150)hist.shift();nextFrame+=1/15}
  if(!people.some(p=>!p.h&&!p.dead)&&!ended)end(me.h)

@@ -14,7 +14,7 @@ function action(code){
  if(code==='Escape'){if(me.dead)results();else pause();return}
  if(me.dead)return
  if(code==='KeyF')use()
- if(code==='KeyQ'||code==='KeyE'||code==='Space')roll(me)
+ if(code==='KeyQ'||code==='KeyE'||code==='RollBall')roll(me)
  if(code==='KeyM')$('map').classList.toggle('big')
 }
 onkeydown=e=>{if(state==='menu')return
@@ -31,12 +31,12 @@ $('view').oncontextmenu=e=>e.preventDefault()
 $('view').onpointerdown=e=>{
  if(state!=='live')return
  if(e.pointerType==='mouse'&&document.pointerLockElement){
- if(e.button===2)keys.aim=true;return}
+ return}
  if(e.pointerType==='mouse'&&!mobile&&!me.dead){lockPointer();return}
  drag=e.pointerId;$('view').setPointerCapture(e.pointerId)}
 $('view').onpointermove=e=>{if(!document.pointerLockElement&&e.pointerId===drag)look(e.movementX*2,e.movementY*2)}
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement)look(e.movementX,e.movementY)})
-onpointerup=e=>{if(e.pointerId===drag)drag=null;if(e.button===2)keys.aim=false}
+onpointerup=e=>{if(e.pointerId===drag)drag=null;}
 document.addEventListener('pointerlockchange',()=>{locking=false;let prev=wasLocked;wasLocked=document.pointerLockElement===$('view');if(wasLocked)drag=null;else if(prev&&state==='live'&&!mobile&&!me.dead)pause()})
 let pad=$('stick')
 function steer(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=max(r.width*.34,hypot(x,y));stick={x:x/d,z:-y/d};pad.firstChild.style.transform='translate('+stick.x*78+'%,'+(-stick.z*78)+'%)'}
@@ -49,15 +49,15 @@ function touchSetup(){
  if(me.dead){observer();return}
  $('touch').style.setProperty('--unit','clamp(40px,'+prefs.layout*.06+'vw,75px)')
  $('actions').innerHTML=''
- for(let [key,name,toggle] of [['KeyZ','↖'],['KeyR','↶'],['KeyX','↗'],['ControlLeft','蹲|Low|屈む',1],['ShiftLeft','快走|Rush|速歩',1],['KeyF','使用|Use|使う'],['Space','滾球|Roll|投球']]){
- if(me.h&&['ControlLeft','Space','KeyF'].includes(key))continue
+ for(let [key,name,toggle] of [['KeyZ','↖'],['KeyR','↶'],['KeyX','↗'],['ControlLeft','蹲|Low|屈む',1],['ShiftLeft','快走|Rush|速歩',1],['KeyF','使用|Use|使う'],['RollBall','滾球|Roll|投球']]){
+ if(me.h&&['ControlLeft','RollBall','KeyF'].includes(key))continue
  let b=document.createElement('button');b.textContent=tr(name);$('actions').append(b)
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[key]=toggle?!keys[key]:true;b.classList.toggle('active',keys[key]);action(key)}
+ b.onpointerdown=e=>{if(key==='RollBall'&&e.pointerType==='mouse')return;b.setPointerCapture(e.pointerId);keys[key]=toggle?!keys[key]:true;b.classList.toggle('active',keys[key]);action(key)}
  b.onlostpointercapture=()=>{if(!toggle){keys[key]=false;b.classList.remove('active')}}}
 }
 function controls(dt){
  let g=navigator.getGamepads?.()?.[0],axis=i=>abs(g?.axes[i])>.15?g.axes[i]:0,b=i=>g?.buttons[i]?.pressed
- if(g){look(axis(2)*dt*950,axis(3)*dt*950);['KeyF','ControlLeft','Space','KeyM','','','','Space','','Escape'].forEach((key,i)=>{if(b(i)&&!gameButtons[i])action(key);gameButtons[i]=b(i)})}
+ if(g){look(axis(2)*dt*950,axis(3)*dt*950);['KeyF','ControlLeft','RollBall','KeyM','','','','RollBall','','Escape'].forEach((key,i)=>{if(b(i)&&!gameButtons[i])action(key);gameButtons[i]=b(i)})}
  input={x:stick.x+axis(0)+(+!!keys.KeyD)-(+!!keys.KeyA),z:stick.z-axis(1)+(+!!keys.KeyW)-(+!!keys.KeyS),back:keys.KeyR||b(4),low:keys.ControlLeft||keys.KeyC||b(1),fast:keys.ShiftLeft||keys.ShiftRight||b(5),lean:+!!keys.KeyX-+!!keys.KeyZ}
  look((+!!keys.ArrowRight-+!!keys.ArrowLeft)*dt*850,(+!!keys.ArrowDown-+!!keys.ArrowUp)*dt*650)
 }
@@ -74,11 +74,14 @@ function mini(p,list){
 }
 function hud(list,i){
  let p=list[i],re=state==='replay'
+ let tension=me.dead?0:me.threat||0
+ $('hud').style.boxShadow=tension>.03?'inset 0 0 '+(10+17*tension)+'vmin rgba(124,0,10,'+(.55*tension)+')':'none'
+ $('hud').classList.toggle('hunted',tension>.13)
  $('info').textContent=(me.dead?'#'+(i+1):mode)+' / '+list.filter(q=>!q.h&&!q.dead).length+' · '+cfg.hunters+(prefs.fps?' '+Math.round(fps)+' FPS':'')
  $('time').textContent=re?'REPLAY':ready?tr('躲藏 |Hide |隠れる ')+timeStr(ready):mode==='EXPLORE'?'∞':timeStr(clock)
  $('time').className=frenzy?'danger':''
  $('alerts').textContent=keys.Tab?list.map(q=>(q.dead?'×':'')+(q.h?'H':'#')+(q.id+1)).join(' '):notices.filter(n=>n.t>elapsed).map(n=>n.s).join('\n')
- $('inventory').textContent=(me.h?'HUNTER':'● '+me.ball+'　◆ '+me.gold)+'　'+(isFinite(me.e)?Math.ceil(me.e):'∞')
+ $('inventory').textContent=(me.h?'HUNTER':(mobile?'':'[Q/E] ')+'● '+me.ball+'　◆ '+me.gold)+'　'+(isFinite(me.e)?Math.ceil(me.e):'∞')
  $('vitals').hidden=me.dead;$('fill').style.width=(isFinite(me.e)?100*me.e/me.maxE:100)+'%';$('fill').style.background=me.e<20?'#ff3948':'white'
  let msg='',key=mobile?'':'[F] '
  if(me.wait>0)msg='Ⅱ '+Math.ceil(me.wait)
@@ -87,9 +90,14 @@ function hud(list,i){
  else if(me.crates.some(c=>!c.time&&dist(c,me)<1.9))msg=key+tr('開啟寶箱|Open case|箱を開ける')
  else if(!me.h&&lifts.some(l=>hypot(l.x-me.x,l.z-me.z)<3.2))msg=key+tr('電梯|Lift|エレベーター')+(lift?.t>0?' '+Math.ceil(lift.t)+'s':'')
  else if(me.tired)msg=tr('體力耗盡|Exhausted|体力切れ')
- else if(keys.aim&&me.ball)msg='Q / E　●　5 m/s'
+ else if(!me.h&&ready>0&&elapsed<5)msg=mobile?tr('左側移動 · 滑動右側轉向 · 點滾球|Left stick · Swipe to look · Tap Roll|左で移動・右で視点・投球ボタン'):tr('WASD 移動　Shift 快走　Q 或 E 滾球　F 互動|WASD Move　Shift Rush　Q / E Roll　F Use|WASD 移動　Shift 速歩　Q / E 投球　F 使用')
+ else if(!me.h&&ready>0&&elapsed<10)msg=tr('青色階梯兩端都可走 · 紫色電梯需等候|Cyan stairs go both ways · Purple lifts take time|青は階段、紫はエレベーター')
+ else if(ready>0&&mode!=='EXPLORE')msg=me.h?tr('倒數後追捕 · 碰到逃亡者即可|Tag runners after countdown|開始後に逃走者にタッチ'):tr('先找掩體，黃色方塊是補給箱|Find cover. Yellow squares mark supplies.|物陰に隠れよう。黄色は補給箱')
+ else if(me.ball&&!me.h&&people.some(h=>h.h&&h.seen&&h.target===me.id&&dist(me,h)<11))msg=mobile?tr('滾球引開獵人|Roll a ball to distract|ボールで誘導'):tr('Q 或 E　滾球引開獵人|Q or E　Distract hunter|Q / E　ボールで誘導')
  else if(!mobile&&!document.pointerLockElement&&!me.dead)msg=tr('點擊控制視角|Click to look|クリックで視点操作')
  $('hint').textContent=me.dead?'':msg
+ $('prompt').textContent=me.dead?'':mobile?tr('滑動轉向 · 點地圖放大|Swipe to look · Tap map|スワイプで視点操作'):me.h?tr('Shift 快走　R 回頭　M 地圖|Shift Rush　R Look back　M Map|Shift 速歩　R 後方　M 地図'):tr('Q / E  滾球　 F  互動　 Shift  快走　 R  回頭　 M  地圖|Q / E  Roll　 F  Use　 Shift  Rush　 R  Look back　 M  Map|Q / E  投球　 F  使う　 Shift  速歩　 R  後方　 M  地図')
+ $('legend').textContent=me.dead?'':tr('黃 寶箱　青 階梯　紫 電梯|Gold Case · Cyan Stairs · Violet Lift|黄 箱　青 階段　紫 リフト')
  if(performance.now()-lastMap>70){mini(p,list);lastMap=performance.now()}
 }
 function frame(now){
