@@ -8,8 +8,9 @@ function startWorld(m,options){
  function spawn(h,i){
  let maxE=(h?cfg.he:cfg.energy)||Infinity
  let p={f:0,h,id:people.length,a:h?0:PI,maxE,e:maxE,tired:false,wait:0,rest:0,step:0,think:rnd()*.2,view:cfg.vision,focus:0,ball:h?0:min(cfg.initial,cfg.limit),gold:0,crates:[],immune:0,move:0,peek:0,noise:0,lean:0,route:[],mood:i%5}
- p.x=h?((i%2===0?32:48)+(i%2===0?1:-1)*floor((i%8)/2)):40+((i+4)%9-4)*.8
- p.z=h?24.7-floor(i/8)*.85:36.4-floor(i/9)*.83
+ p.x=h?36+i%8:40+((i+4)%9-4)*.8
+ p.z=h?25.8-floor(i/8)*.85:36.4-floor(i/9)*.83
+ if(blocked(0,p.x,p.z,.32)){let spot=levels[0].spots.filter(q=>!people.some(o=>dist(o,q)<.63)).sort((a,b)=>dist(a,p)-dist(b,p))[0];Object.assign(p,spot)}
  if(!h)for(let L of levels)for(let j=0;j<cfg.boxes;j++)p.crates.push({...supplySpot(L,p),time:0})
  p.nextFloor=h?8+(i%3)*6:4+(i%5)*3
  if(!h&&i>0&&i%3)p.transfer=i%3
@@ -66,14 +67,14 @@ function visiblePart(a,b,offset,h){
  for(let i=1;i<n;i++){
  let u=i/n,x=a.x+u*dx,z=a.z+u*dz,alt=y+u*dy,f=floor(alt/H),local=alt-f*H
  if(f<0||f>2)return false
- if((local<.18||local>H-.18)&&!(abs(x-40)<8.5&&abs(z-30)<5.5))return false
+ if((local<.18||local>H-.18)&&!ramps.some(r=>abs(x-r.x)<1.5&&abs(z-30)<5))return false
  if(blocked(f,x,z,0,max(.01,local)))return false
  }
  return true
 }
 function sees(a,b){
  let d=hypot(a.x-b.x,a.z-b.z),person=b.id!==undefined
- if(d>cfg.sight||abs(a.f-b.f)>1)return false
+ if(d>cfg.sight||a.f!==b.f&&!a.ramp&&!b.ramp)return false
  let vision=person&&a.target===b.id&&a.seen?max(185,a.view):a.view
  if(d>1.35&&cos(angle(a,b)-a.a)<cos(vision*PI/360))return false
  if(!person)return a.f===b.f&&clear(a,b,.15)
@@ -281,7 +282,13 @@ function capture(h,p){
  if(p.gold){p.gold--;h.wait=5;p.immune=2;if(p===me)stats.saves++;if(p===me||h===me)notice(tr('金牌生效 · 獵人暫停 5 秒|Medal used · Hunter frozen 5s|メダル使用 · 5秒停止'));audioAt(p,'coin');return}
  p.dead=true;p.fast=false;p.low=false;p.think=0;p.route=[];p.dest=null;p.goal=null;h.memory=null;h.wait=.55
  if(h===me)stats.catches++
- if(h===me)notice(tr('成功捕獲|Runner caught|確保成功'));audioAt(p,'out')
+ if(p!==me){
+ let left=people.filter(o=>!o.h&&!o.dead).length
+ let message=h===me?'你抓到一名逃亡者，剩下 % 人|You caught a runner. % left.|一人確保。残り%人':'一名逃亡者被捕，剩下 % 人|A runner was caught. % left.|逃走者が確保されました。残り%人'
+ notices=notices.filter(n=>!n.capture)
+ notice(tr(message).replace('%',left));notices.at(-1).capture=true
+ }else notices=[]
+ audioAt(p,'out')
  if(p===me){killer=h.id;watch=h.id;end(false)}
 }
 function tick(dt){

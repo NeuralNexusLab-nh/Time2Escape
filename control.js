@@ -1,7 +1,7 @@
 'use strict'
 let preferredInput='',keys={},mobile,stick={x:0,z:0},last=0,drag=null,gameButtons=[],fps=60,lastMap=0
-function resetInput(){keys={};stick={x:0,z:0};drag=null;input={};$('stick').firstChild.style.transform=''}
-let locking=false,wasLocked=false
+function resetInput(){backYaw=backPitch=0;keys={};stick={x:0,z:0};drag=null;input={};$('stick').firstChild.style.transform=''}
+let backYaw=0,backPitch=0,lockTime=-1000,locking=false,wasLocked=false
 function lockPointer(){
  if(document.pointerLockElement||locking||me.dead)return
  locking=true
@@ -26,6 +26,8 @@ onblur=()=>{resetInput();if(state==='live'&&!me.dead)pause()}
 $('pause').onclick=()=>state==='replay'||me.dead?results():pause()
 $('map').onclick=()=>$('map').classList.toggle('big')
 function look(x,y){if(state!=='live'||me.dead||me.lock||me.wait>0)return
+ if(!Number.isFinite(x+y)||performance.now()-lockTime<80||abs(x)>550||abs(y)>550)return
+ if(input.back||keys.KeyR){backYaw=clamp(backYaw-x*.00005*prefs.sens,-1.2,1.2);backPitch=clamp(backPitch-y*.00005*prefs.sens,-.8,.8);return}
  me.a-=x*.00005*prefs.sens;pitch=clamp(pitch-y*.00005*prefs.sens,-1.3,1.3)}
 $('view').oncontextmenu=e=>e.preventDefault()
 $('view').onpointerdown=e=>{
@@ -37,7 +39,7 @@ $('view').onpointerdown=e=>{
 $('view').onpointermove=e=>{if(!document.pointerLockElement&&e.pointerId===drag)look(e.movementX*2,e.movementY*2)}
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement)look(e.movementX,e.movementY)})
 onpointerup=e=>{if(e.pointerId===drag)drag=null;}
-document.addEventListener('pointerlockchange',()=>{locking=false;let prev=wasLocked;wasLocked=document.pointerLockElement===$('view');if(wasLocked)drag=null;else if(prev&&state==='live'&&!mobile&&!me.dead)pause()})
+document.addEventListener('pointerlockchange',()=>{locking=false;let prev=wasLocked;wasLocked=document.pointerLockElement===$('view');if(wasLocked){lockTime=performance.now();drag=null}else if(prev&&state==='live'&&!mobile&&!me.dead)pause()})
 let pad=$('stick')
 function steer(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=max(r.width*.34,hypot(x,y));stick={x:x/d,z:-y/d};pad.firstChild.style.transform='translate('+stick.x*78+'%,'+(-stick.z*78)+'%)'}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);steer(e)}
@@ -69,6 +71,7 @@ function controls(dt){
  let g=navigator.getGamepads?.()?.[0],axis=i=>abs(g?.axes[i])>.15?g.axes[i]:0,b=i=>g?.buttons[i]?.pressed
  if(g){look(axis(2)*dt*950,axis(3)*dt*950);['KeyF','ControlLeft','RollBall','KeyM','','','','RollBall','','Escape'].forEach((key,i)=>{if(b(i)&&!gameButtons[i])action(key);gameButtons[i]=b(i)})}
  input={x:stick.x+axis(0)+(+!!keys.KeyD)-(+!!keys.KeyA),z:stick.z-axis(1)+(+!!keys.KeyW)-(+!!keys.KeyS),back:keys.KeyR||b(4),low:keys.ControlLeft||keys.KeyC||b(1),fast:keys.ShiftLeft||keys.ShiftRight||b(5),lean:+!!keys.KeyX-+!!keys.KeyZ}
+ if(!input.back){backYaw=0;backPitch=0}
  look((+!!keys.ArrowRight-+!!keys.ArrowLeft)*dt*850,(+!!keys.ArrowDown-+!!keys.ArrowUp)*dt*650)
 }
 function mini(p,list){

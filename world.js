@@ -24,11 +24,6 @@ function mall(f){
  for(let j=max(0,floor(z-d/2-1));j<min(D,z+d/2+1);j++)for(let i=max(0,floor(x-w/2-1));i<min(W,x+w/2+1);i++)cells[i+j*W].push(b)}
  for(let x of [0,80])wall(x,30,.5,60)
  for(let z of [0,60])wall(40,z,80,.5)
- if(f){wall(40,30,17,11,1.1,0,true)
- for(let y of [.05,.58,1.05]){
- for(let z of [24.5,35.5])add(40,z,17,.08,.07,0xb5cbd7,y)
- for(let x of [31.5,48.5])add(x,30,.08,11,.07,0xb5cbd7,y)}
- for(let x of [32,36,40,44,48])for(let z of [24.5,35.5])add(x,z,.05,.05,1.08,0xacbac8)}
  let n=0
  for(let s of [1,-1])for(let i=0;i<6;i++){
  let x=10+i*12,z=s>0?7:53,front=z+s*6,c=pick([[0x684b42,0x413739,0x85664a],[0x314044,0x463848,0x574a45],[0x22333c,0x473528,0x403531]][f]),open=rnd()*100<cfg.open
@@ -64,60 +59,49 @@ function mall(f){
  add(x+(x<40?1.56:-1.56),30,.08,.05,3.3,0x252936)
  add(x+(x<40?1.6:-1.6),30,.15,.9,.14,0x49ffdc,3.6,1)
  }
- for(let x of [7,19,31,49,63,73])for(let z of [16,23,37,44]){
- wall(x,z,1.25,1.25,4.95,0x9d9185)
- for(let y of [.1,4.2])add(x,z,1.34,1.34,.14,0xffdc9d,y,1)
+ // Offsets in each department leave short transverse aisles and staff-side passages.
+ let palette=[[0x61473d,0x986b50,0x544047],[0x30464d,0x585060,0x324457],[0x564133,0x3b4b46,0x634832]][f]
+ let units=[
+ [[3,16,11,20],[14,16,19,24],[22,17,31,21],[35,16,38,22],[41,18,52,21],[56,16,64,20],[67,18,76,23],
+ [7,23,11,32],[14,27,19,30],[14,33,18,42],[4,36,11,41],[22,39,29,44],[32,40,37,43],[43,40,54,44],[58,39,64,42],[67,35,71,44],[74,36,77,41],
+ [27,24,30,35],[33,27,38,30],[42,29,46,31],[49,24,53,35],[61,23,65,29],[60,32,64,36],[68,26,72,32]],
+ [[4,17,8,25],[11,16,21,19],[12,22,18,27],[24,16,29,20],[32,18,42,21],[45,16,50,23],[53,16,66,20],[69,16,76,25],
+ [8,30,18,33],[8,36,11,44],[14,37,21,41],[24,40,34,44],[37,40,43,43],[46,38,51,44],[55,40,63,43],[66,36,76,40],
+ [31,24,35,34],[38,24,41,29],[44,27,53,31],[45,34,52,35],[66,23,68,32],[71,28,73,33]],
+ [[4,16,14,21],[17,17,20,29],[23,16,34,21],[37,17,42,20],[45,16,48,23],[51,18,64,21],[67,16,75,19],
+ [7,24,14,27],[8,30,12,39],[15,33,23,37],[5,42,16,44],[19,40,27,44],[31,40,38,43],[41,39,49,43],[52,40,62,44],[65,38,70,43],[73,34,76,44],
+ [23,25,24,34],[31,24,38,28],[31,31,35,36],[42,24,47,28],[40,31,47,33],[50,25,54,36],[65,23,68,34],[71,22,76,26]]
+ ][f]
+ for(let [i,[left,top,right,bottom]] of units.entries()){
+ let x=(left+right)/2,z=(top+bottom)/2,w=right-left,d=bottom-top,c=palette[i%3],tall=i%4!==2
+ let h=tall?3.18:1.12
+ wall(x,z,w,d,h,c)
+ add(x,z,w+.1,d+.1,.08,0xb89163,h)
+ add(x,z,w+.04,d+.04,.09,0x201e21,.1)
+ if(tall){
+ add(x,z,w+.06,d+.06,.045,0xffdda4,2.87,1)
+ for(let side of [-1,1]){
+ let wide=w>d,l=wide?w:d
+ for(let j=0;j<floor(l/1.3);j++){
+ let off=(j+.5)*1.3-l/2
+ let ax=wide?x+off:x+side*(w/2+.02),az=wide?z+side*(d/2+.02):z+off
+ add(ax,az,wide?1.17:.045,wide?.045:1.17,1.9,0x1d222a,.54)
+ for(let r=0;r<3;r++){
+ let y=.62+r*.57
+ add(ax,az,wide?1.12:.12,wide?.12:1.12,.035,0xf6c988,y,1)
+ for(let k of [-.33,0,.33])add(ax+(wide?k:0),az+(wide?0:k),wide?.21:.09,wide?.09:.21,.21+.08*(r%2),[0xd6b995,0xb46147,0x72918e][(i+r+j)%3],y+.04)
  }
- for(let x of [[11,69,35,45],[10,70,30,48],[12,68,33,46]][f])for(let z of [19,41]){
- let h=f===1?1.85:1.12
- wall(x,z,6,1.6,h,0x724c40);add(x,z,6.1,1.7,.1,0xecd5b9,h)
- wall(x+(rnd()<.5?-2.4:2.4),z+(z<30?2:-2),1.2,3,h,0x734d42)
  }
- if(f===0){
- for(let x of [9,69])for(let z of [27,32]){
- wall(x,z,4,1.25,1.14,0x25262d)
- add(x,z,4.05,1.28,.08,0xf4d9b2,1.14,1)
- for(let j=-5;j<=5;j++){add(x+j*.31,z,.16,.21,.26,0xcf997b,1.22);add(x+j*.31,z,.095,.12,.078,0xd1bd88,1.48)}
  }
- }else if(f===1){
- for(let x of [10,68])for(let z of [26,30,34]){
- wall(x,z,5.6,1.25,1.38,0x733f31)
- for(let j=-2;j<=2;j++)add(x+j,z,.88,.97,.23,[0xcbac89,0x93aebb,0x393b46][(j+2)%3],1.38)}
- }else for(let x of [10,15,65,70])for(let z of [26,34]){
- wall(x,z,1.6,2,1.1,0x554237);add(x,z,1.8,2.1,.12,0xc69d67,1.1)
- if(f===2)wall(x,z+2,1,1,.8,0xb44430)
+ }else{
+ for(let j=-1;j<=1;j++)add(x+j*w*.25,z,.48,.46,.3,0xe8cab1,h+.08)
  }
+ }
+ wall(7,23,1.1,1.1,4.94,0x776857)
  for(let r of ramps.filter(r=>r.f===f||r.f===f-1)){
  let low=r.f===f
  for(let dx of [-1.55,1.55])wall(r.x+dx,30,.15,10,1,0,true)
  wall(r.x,low?35:25,3,.1,1,0,true)
- }
- // Offset stalls and benches keep diagonal routes open.
- for(let x of [6,15,24,32,48,56,65,74])for(let z of [18,42]){
- if([32,48].includes(x))continue
- let h=f===1?1.55:.94
- wall(x,z,2.7,1.15,h,0x573c32)
- add(x,z,2.84,1.29,.085,0xc8ae8e,h)
- for(let j=-1;j<=1;j++)add(x+j*.79,z,.44,.54,.34,[0xac6246,0xf0dcb5,0x446874][j+1],h+.085)
- add(x,z,2.8,1.23,.035,0xffbd6a,.15,1)
- }
- for(let x of [12,68])for(let z of [22,38])wall(x,z,1.22,1.22,1.42,0,true)
- for(let x of [16,64,30,50])for(let z of [27,33]){
- let dir=x<40?1:-1
- wall(x,z,1,3,1.08,0x4e3830)
- add(x,z,1.08,3.04,.13,0xbb8e60,1.07)
- add(x+dir*.39,z,.12,3,1.35,0x906349)
- }
- for(let z of [27.6,32.4])for(let x of [35,45]){
- if(f)continue
- wall(x,z,3.6,1.1,1.05,0x362932)
- add(x,z,3.74,1.24,.08,0xd9c19b,1.05)
- add(x,z,3.64,1.14,.045,0xffbf7b,.86,1)
- add(x+.93,z,.78,.25,.48,0x151a23,1.13)
- }
- for(let x of [21,59])for(let z of [15,45]){
- wall(x,z,1.8,.32,2.68,0x172431)
- for(let j of [-1,1])add(x+j*.84,z,.044,.35,2.62,0xffe2af,0,1)
  }
  for(let x=4;x<80;x+=8)for(let z of [15,22,38,45]){
  add(x,z,5,.18,.07,0xffeed3,4.82,1)
@@ -126,15 +110,7 @@ function mall(f){
  add(40,z,75,.84,.35,0x131923,4.42)
  add(40,z+(z<30?.45:-.45),75,.055,.048,0xffc990,4.46,1)
  }
- for(let z of [16,23,37,44])for(let x of [7,19,31,49,63,73]){
- add(x,z,1.45,1.45,.17,0x262735,.02)
- for(let side of [-1,1]){
- add(x+.635*side,z,.025,1.18,3.91,0x524138,.28)
- add(x,z+.635*side,1.18,.025,3.91,0x4e3931,.28)
- for(let j=-3;j<=3;j++)add(x+j*.15,z+.662*side,.062,.045,3.87,0x896145,.28)
- }
- }
- let L={items,signs,walls,cells,walk,spots:[]};levels[f]=L
+ let L={units,items,signs,walls,cells,walk,spots:[]};levels[f]=L
  for(let i=0;i<W*D;i++){let x=i%W+.5,z=floor(i/W)+.5
  if(!blocked(f,x,z,.34)&&!ramps.some(r=>abs(x-r.x)<1.7&&abs(z-30)<5.2))walk[i]=1}
  let q=[40+36*W],seen=new Set(q)

@@ -61,30 +61,17 @@ function initScene(){
  let pos=geometry.attributes.position,ids=geometry.index.array,index=[]
  for(let i=0;i<ids.length;i+=3){
  let x=40+(pos.getX(ids[i])+pos.getX(ids[i+1])+pos.getX(ids[i+2]))/3,z=30+(pos.getZ(ids[i])+pos.getZ(ids[i+1])+pos.getZ(ids[i+2]))/3
- if(f&&(abs(x-40)<8.5&&abs(z-30)<5.5||ramps.some(r=>r.f===f-1&&abs(x-r.x)<1.5&&abs(z-30)<5)))continue
+ if(f&&(ramps.some(r=>r.f===f-1&&abs(x-r.x)<1.5&&abs(z-30)<5)))continue
  index.push(ids[i],ids[i+1],ids[i+2])}
  geometry.setIndex(index)
  mesh(scene,geometry,new T.MeshStandardMaterial({map:tex,roughness:.37}),40,Y,30)
  mesh(scene,geometry,new T.MeshStandardMaterial({color:0x373947,side:T.BackSide}),40,Y-.08,30)
- for(let x of [12,68])for(let z of [22,38]){
- pool.push({x,y:Y,z,w:1,d:1,h:.85,color:0xb4a582})
- for(let j=0;j<9;j++){let a=j*2.4;pool.push({x:x+cos(a)*.28,y:Y+.82,z:z+sin(a)*.28,w:.28,d:.3,h:.5+.5*sin(a*3)**2,color:j%2?0x28705a:0x387e58})}}
+ for(let [i,[l,t,r,b]] of L.units.entries())if(i%4!==2&&r-l>3){
+ for(let dir of [-1,1])plaque((l+r)/2,Y+2.643,(dir>0?b:t)+dir*.05,dir>0?0:PI,shops[f*12+i%12],min(3,r-l-.2),.42)
+ }
  })
  for(let f=0;f<3;f++){
  let Y=f*5
- for(let x of [21,59])for(let z of [15,45])for(let d of [-1,1]){
- let art=paint(384,576,c=>{
- let g=c.createLinearGradient(0,0,384,576)
- g.addColorStop(0,['#070d1c','#2c1636','#01303d'][f]);g.addColorStop(1,['#ff7047','#db4059','#189fac'][f])
- c.fillStyle=g;c.fillRect(0,0,384,576)
- c.strokeStyle='#ffffff7a';c.lineWidth=2
- for(let j=0;j<27;j++){c.beginPath();c.ellipse(192,275,142,65+j*2,j*.14,0,PI*2);c.stroke()}
- c.fillStyle='#faf6e8';c.font='bold 36px Arial';c.fillText(['01 / 樂彩館','02 / 樂漾館','03 / 樂遊館'][f],25,61)
- c.font='bold 56px Arial';c.fillText(['新月廣場','LUNA','YILAN'][f],25,501,338)
- c.font='20px Arial';c.fillText('LUNA PLAZA     /     YILAN',25,546)
- })
- mesh(scene,new T.PlaneGeometry(1.58,2.37),new T.MeshBasicMaterial({map:art}),x,Y+1.42,z+d*.17).rotation.y=d>0?0:PI
- }
  for(let x=10;x<78;x+=12)for(let d of [-1,1]){
  let z=d>0?1.2:58.8
  for(let i=-4;i<=4;i++){
@@ -94,36 +81,10 @@ function initScene(){
  pool.push({x:x+i*1.17,z:z+d*.42,y:Y+.58+j*.68,w:.55,d:.31,h:.29,color:[0xb5886a,0x345357,0x966148,0xd5c3a2][(i+4+j+f)%4]})
  }}
  }
- for(let x of [12,68])for(let z of [22,38]){
- for(let j=0;j<14;j++){let a=2.4*j,b=oval(scene,x+.31*cos(a),Y+1.48+j*.029,z+.31*sin(a),.1,.55,.061,j%2?0x41805a:0x246248);b.rotation.set(.68*sin(a),a,.7*cos(a))}
+ for(let r of ramps.filter(r=>r.f===f||r.f===f-1)){
+ let up=r.f===f
+ for(let dir of [-1,1])plaque(r.x,Y+3.17,(up?24.75:35.25)+dir*.02,dir>0?0:PI,up?'↑  UP   /   '+(f+2)+'F':'↓  DOWN   /   '+f+'F',2.82,.58,'#a2ffec','#12383b')
  }
- if(f){
- let glass=new T.MeshStandardMaterial({color:0x87cced,opacity:.19,transparent:true,depthWrite:false,roughness:.12})
- for(let z of [24.5,35.5])block(scene,40,Y+.55,z,17,1,.04,glass)
- for(let x of [31.5,48.5])block(scene,x,Y+.55,30,.04,1,11,glass)
- }
- }
- // Suspended crescent and concentric luminaires above the central gallery.
- let moon=new T.Shape()
- moon.absarc(0,0,1.88,PI*.29,PI*1.71,false)
- moon.quadraticCurveTo(-1.62,-.08,1.88*cos(PI*.29),1.88*sin(PI*.29))
- let pendant=mesh(scene,new T.ExtrudeGeometry(moon,{depth:.14,bevelThickness:.04,bevelSize:.045,bevelSegments:3,curveSegments:50}),glow(0xffe3a0),40,8.66,30)
- pendant.rotation.z=-.35
- for(let j=0;j<4;j++){
- let ring=mesh(scene,new T.TorusGeometry(2.7+j*.83,.041,8,96),glow(j%2?0xf0ca85:0xfff1cf),40,11.8+j*.62,30)
- ring.rotation.x=PI/2+.13*sin(j*2)
- }
- for(let x of [38.9,40.1])block(scene,x,12.4,30,.014,5,.014,metal)
- for(let z of [24.48,35.52])for(let f of [1,2]){
- let side=z<30?-1:1
- block(scene,40,H*f-.33,z,17,.65,.14,0x342832)
- block(scene,40,H*f-.62,z,.01,.01,.01,metal)
- block(scene,40,H*f-.64,z,17,.046,.17,glow(0xffdc9a))
- plaque(40,H*f-.31,z-side*.09,side<0?0:PI,'新 月 廣 場     L U N A   P L A Z A',4.1,.55,'#ffdf98','#342832')
- }
- for(let x of [31.5,48.5])for(let f of [1,2]){
- block(scene,x,H*f-.33,30,.14,.65,11,0x342832)
- block(scene,x,H*f-.64,30,.17,.046,11,glow(0xffdc9a))
  }
  for(let f=0;f<3;f++)for(let z of [14,46])for(let x=5;x<79;x+=4){
  lights.push({x,y:5*f+4.64,z,w:.19,d:.19,h:.065,color:0xffebbd})
@@ -256,7 +217,7 @@ function avatar(p,shadow){
  return {o,body,limbs,head}
 }
 function draw(list,idx,rewind=false){
- let p=list[idx]||me,a=p.a+(input.back?PI:0)
+ let p=list[idx]||me,a=p.a+(input.back&&p===me?PI+backYaw:0)
  figures.forEach(({o,body,limbs,head},i)=>{
  let q=list[i];o.visible=!!q&&(i!==idx||topView)&&hypot(p.x-q.x,p.z-q.z)<55&&abs(height(q)-height(p))<9
  if(!o.visible)return
@@ -306,7 +267,7 @@ function draw(list,idx,rewind=false){
  rig.bank=(rig.bank||0)*.84+turn*.075
  eye=height(p)+rig.eye+bob*cos(stride*2)+breathe
  camera.position.set(p.x-sway*cos(a),eye,p.z+sway*sin(a))
- camera.rotation.set((p===me?pitch:0)+bob*.21*sin(stride*2)+kick*.056,a+PI,-lean*.16+bob*.31*sin(stride)+shake*rig.bank,'YXZ')
+ camera.rotation.set((p===me?pitch+(input.back?backPitch:0):0)+bob*.21*sin(stride*2)+kick*.056,a+PI,-lean*.16+bob*.31*sin(stride)+shake*rig.bank,'YXZ')
  let targetFov=prefs.fov+(run*7+kick*2+(p.threat||0)*3)*shake
  if(abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*.1;camera.updateProjectionMatrix()}
  if(topView){camera.position.set(p.x,height(p)+4.5,p.z);camera.rotation.set(-PI/2,PI,0,'YXZ')}

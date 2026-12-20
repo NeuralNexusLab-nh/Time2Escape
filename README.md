@@ -1,8 +1,8 @@
 # Time2Escape
 
-![a playable interpretation of Yilan’s Luna Plaza (新月廣場)](cover.png)
+![an original shopping mall with short intersecting aisles](cover.png)
 
-A first-person chase through three floors of a playable interpretation of Yilan’s Luna Plaza (新月廣場). Survive until the clock reaches zero, or play as a hunter. All other characters run locally. No sign-in, server database or CDN is required.
+A first-person chase through three floors of an original shopping mall with short intersecting aisles. Survive until the clock reaches zero, or play as a hunter. All other characters run locally. No sign-in, server database or CDN is required.
 
 ## Play
 
@@ -23,7 +23,7 @@ WASD moves, Shift speeds up, Ctrl crouches, Z/X lean, R looks back, F interacts,
 
 金色はアイテム箱、水色は階段、紫はエレベーター。Fで呼び、到着後にもう一度Fで階を選択。ハンターは階段のみ利用できます。最後の90秒はハンターの体力が無限です。
 
-Settings, presets and records use localStorage for the current origin. CUSTOM accepts a T2E-1 code or JSON. Use a nonzero seed for a repeatable layout. Replay is a short in-memory position history, not video. Voices use the device speech engine.
+Settings and presets use localStorage for the current origin. CUSTOM accepts a T2E-1 code or JSON. Use a nonzero seed for a repeatable layout. Replay is a short in-memory position history, not video. Voices use the device speech engine.
 
 ## Development
 
