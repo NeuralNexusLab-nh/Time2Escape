@@ -52,6 +52,9 @@ function fields(obj,schema,cb){
  const text=binaryText(v)
  return `<label>${name}<span class="binary"><span aria-hidden="true">${text}</span><input aria-label="${name}" type="range" min="0" max="1" step="1" value="${+!!v}" aria-valuetext="${text}" oninput="slide(this);${handler}"></span></label>`
  }
+ if(schema===spec&&k!=='seed'){
+ return `<div style="padding:10px 0;border-bottom:1px solid #ffffff1a"><div class="spread"><label style="border:0" for="rule-${k}">${name}</label><input aria-label="${name}" style="width:84px" type="number" min="${l}" max="${h}" value="${v}" onchange="${handler};this.parentElement.nextElementSibling.value=this.value"></div><input style="width:100%;padding:0;accent-color:#49ffdc;cursor:pointer" id="rule-${k}" type="range" min="${l}" max="${h}" step="1" value="${v}" oninput="${handler};this.previousElementSibling.lastElementChild.value=this.value"></div>`
+ }
  return `<label>${name}<input type="number" min="${l}" max="${h}" value="${v}" onchange="${handler}"></label>`
  }).join('')+'</div>'
 }
@@ -64,7 +67,7 @@ async function copyCode(){let el=$('code');el.value=encode(custom);el.select();t
 async function readFile(el){let f=el.files[0];if(f&&f.size<8192){$('code').value=await f.text();importCode()}}
 function importCode(){try{let s=$('code').value.trim();if(s.startsWith('{')){let v=JSON.parse(s);if(!Object.keys(spec).every(k=>Number.isInteger(v[k])&&v[k]===clean(v)[k]))throw Error();custom=clean(v)}else custom=decode(s);save('custom',custom);editor()}catch{alert(tr('無效代碼|Invalid code|無効なコード'))}}
 function exportFile(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(custom,null,2)],{type:'application/json'}));a.download='Time2Escape.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-let config={quality:[0,0,4,'解析度 0 Auto · 1–4|Resolution 0 Auto · 1–4|解像度 0 Auto · 1–4'],fov:[74,60,110,'視角|FOV|視野角'],sens:[50,5,150,'靈敏度|Sensitivity|感度'],volume:[55,0,100,'音量|Volume|音量'],voice:[1,0,1,'語音|Voice|音声'],bob:[1,0,1,'晃動|Head bob|揺れ'],fps:[0,0,1,'顯示 FPS|Show FPS|FPS 表示'],touch:[0,0,1,'強制觸控|Force touch|タッチ強制'],layout:[100,70,140,'按鈕大小 %|Button size %|ボタン %']}
+let config={quality:[0,0,4,'解析度 0 Auto · 1–4|Resolution 0 Auto · 1–4|解像度 0 Auto · 1–4'],fov:[74,60,110,'視角|FOV|視野角'],sens:[50,5,150,'靈敏度|Sensitivity|感度'],volume:[55,0,100,'音量|Volume|音量'],voice:[1,0,1,'廣播語音|Announcements|場内放送'],bob:[1,0,1,'晃動|Head bob|揺れ'],fps:[0,0,1,'顯示 FPS|Show FPS|FPS 表示'],touch:[0,0,1,'強制觸控|Force touch|タッチ強制'],layout:[100,70,140,'按鈕大小 %|Button size %|ボタン %']}
 function option(el,k){let [,l,h]=config[k];el.value=prefs[k]=clamp(Math.round(+el.value),l,h);save('prefs',prefs)}
 function options(back=false){page(()=>options(back),btn('←',back?'pause()':'home()')+'<h2>'+tr(settings)+'</h2>'+fields(prefs,config,'option')+'<div class="row">'+btn('全螢幕|Fullscreen|全画面','fullscreen()')+'</div>',back)}
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()}

@@ -91,7 +91,6 @@ function decide(p){
  let q=targets.find(q=>q.id===p.target&&rank(q)<rank(targets[0])+3)||targets[0]
  if(q){
  p.transfer=null
- if(!p.seen&&p.mood===3&&!frenzy&&q===me){line(q.ball?'你往這邊丟，我去拿，你再跑。|Roll it here. I’ll fetch it, then you go.|ここに転がして。拾うから、その間に逃げて。':'欸，不跑嗎？|Hey, not running?|あれ、逃げないの？')}
  let close=dist(p,q),flank=people.some(o=>o.h&&o.id<p.id&&o.seen&&o.target===q.id&&!o.lock&&dist(o,p)<23)
  let time=clamp(close/7,.12,flank?1.8:.84)
  let vx=q.vx||sin(q.a)*(q.gait||0),vz=q.vz||cos(q.a)*(q.gait||0)
@@ -228,7 +227,7 @@ function move(p,dt){
  let {x=0,z=0}=input;p.low=!!input.low&&!p.h;p.fast=!!input.fast&&!p.low||p.h&&frenzy
  dx=-x*cos(p.a)+z*sin(p.a);dz=z*cos(p.a)+x*sin(p.a)
  }
- let len=hypot(dx,dz),fast=p.fast&&(!p.tired||p.h&&frenzy),speed=p.lock?4:p.low?1:fast?p.h?cfg.hs:cfg.speed:2
+ let len=hypot(dx,dz),fast=p.fast&&(!p.tired||p.h&&frenzy),speed=p.lock?3:p.low?1:fast?p.h?cfg.hs:cfg.speed:2
  p.gait=(p.gait||0)*Math.exp(-dt*12)
  if(!bot&&!p.ramp){
  let scale=speed/max(1,len),tx=dx*scale,tz=dz*scale

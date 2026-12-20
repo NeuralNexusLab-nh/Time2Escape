@@ -12,7 +12,7 @@ for(let l=0;l<3;l++){
  assert.equal(($('panel').innerHTML.match(/type="range"/g)||[]).length,4)
  assert(!$('panel').innerHTML.includes('0 OFF'))
  editor()
- assert.equal(($('panel').innerHTML.match(/type="range"/g)||[]).length,1)
+ assert.equal(($('panel').innerHTML.match(/type="range"/g)||[]).length,Object.keys(spec).length-1)
  for(let value of ['1','0']){
  const el={value,previousElementSibling:{},setAttribute(k,v){this[k]=v}}
  slide(el);assert.equal(el['aria-valuetext'],binaryText(value))
@@ -36,6 +36,7 @@ let h=people[1],j=people[2]
 Object.assign(me,point(40,30,0));Object.assign(h,point(40,33,0));Object.assign(j,point(40,27,0))
 me.ball=3;roll(me,1);elapsed+=1;roll(me,-1)
 move(h,.01);move(j,.01);assert.equal(h.lock,balls[0]);assert.equal(j.lock,balls[0])
+let origin={...h};move(h,.03);assert(Math.abs(dist(h,origin)-.09)<1e-6)
 me.gold=1;capture(h,me);assert.equal(h.wait,5);assert.equal(me.gold,0);assert(!me.dead)
 for(let i=0;i<99;i++)move(h,.05);assert(h.wait>0)
 reset({chance:100});let chest0=me.crates[0];Object.assign(me,point(chest0.x,chest0.z,0));assert(chest(me));assert.equal(me.gold,1)
