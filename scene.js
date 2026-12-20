@@ -145,10 +145,10 @@ function initScene(){
  cuff.rotation.x=1.32
  for(let j=0;j<3;j++)tube(wrist,0,-.018-j*.006,.077+j*.023,.058+j*.002,.058+j*.002,.01,me.h?0x21212b:0x344355).rotation.x=1.32
  oval(palm,0,0,-.053,.057,.031,.083,skin)
- oval(palm,-side*.028,.009,-.042,.033,.025,.05,skin)
+ oval(palm,side*.028,.009,-.042,.033,.025,.05,skin)
  let fingers=[]
  for(let i=0;i<4;i++){
- let knuckle=group(palm,side*(i-1.5)*.024,0,-.102+.009*abs(i-1))
+ let knuckle=group(palm,side*(1.5-i)*.024,0,-.102+.009*abs(i-1))
  let length=[.045,.048,.043,.035][i],radius=.0134-i*.00065
  let joint=group(knuckle,0,0,-length)
  oval(knuckle,0,0,-length*.48,radius,radius,length*.74,skin)
@@ -157,9 +157,9 @@ function initScene(){
  oval(tip,0,0,-.009,radius*.87,radius*.91,.018,skin)
  fingers.push({knuckle,joint,tip})
  }
- let thumb=group(palm,-side*.04,.008,-.036)
+ let thumb=group(palm,side*.043,.008,-.036)
  oval(thumb,0,0,-.022,.021,.019,.039,skin)
- oval(thumb,side*.008,.007,-.064,.016,.016,.03,skin).rotation.y=-side*.35
+ oval(thumb,-side*.008,.007,-.064,.016,.016,.03,skin).rotation.y=side*.35
  let held=oval(palm,0,.097,-.092,.087,.087,.087,0xcd202a)
  mesh(held,new T.TorusGeometry(.999,.018,7,52),0xffe0bb).rotation.x=.8
  return {side,wrist,palm,thumb,fingers,held}
@@ -282,18 +282,18 @@ function draw(list,idx,rewind=false){
  let amplitude=.027+.04*run,aspect=min(1,camera.aspect/1.24)
  wrist.position.set(side*(.231*aspect-.028*swing-.096*reach)*size,(-.251+.007*sin(3*t+side)+amplitude*swing+.018*run-.041*reach)*size,-.398-.083*swing-.214*reach)
  wrist.scale.setScalar(min(1,size)*max(.61,aspect))
- wrist.rotation.set(.16+.29*swing+.1*cycle-.22*reach,side*(.29+.14*swing),side*(grip?-.15:-1.03+.16*swing+.55*reach),'YXZ')
+ wrist.rotation.set(.16+.29*swing+.1*cycle-.22*reach,side*(.29+.14*swing),side*(grip?.24:1.03-.16*swing-.55*reach),'YXZ')
  palm.rotation.x=.07*cos(t*2)+reach*.29
  held.visible=grip
  if(grip)held.scale.setScalar(.087*min(1,(release-.74)*6))
  let curl=grip?.74:(.67+run*.25)*(1-reach*.96)
  for(let [j,finger] of fingers.entries()){
  finger.knuckle.rotation.x=curl*(.73+j*.09)
- finger.knuckle.rotation.y=side*(1.5-j)*(.043+.065*reach)
+ finger.knuckle.rotation.y=side*(j-1.5)*(.043+.065*reach)
  finger.joint.rotation.x=curl*1.2
  finger.tip.rotation.x=curl*.77
  }
- thumb.rotation.set(.49+curl*.42,side*(.62-.39*curl),side*.21)
+ thumb.rotation.set(.49+curl*.42,-side*(.62-.39*curl),-side*.21)
  }
  renderer.render(scene,camera)
 }

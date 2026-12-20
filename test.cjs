@@ -87,6 +87,14 @@ chosen='SOLO';launch();draw(people,watch)
 assert.equal(hand.userData.arms.length,2)
 let right=hand.userData.arms[1]
 assert(right.held.visible)
+for(let arm of hand.userData.arms){
+ const {side,wrist,thumb,fingers,held}=arm
+ assert(wrist.position.x*side>0)
+ assert(thumb.position.x*side>0)
+ assert(fingers[0].knuckle.position.x*side>fingers[3].knuckle.position.x*side)
+ assert.equal(held.visible,side===1)
+ assert(wrist.rotation.z*side>0)
+}
 let pos=right.held.position.clone()
 for(let angle of [1,2,3,4]){me.a=angle;draw(people,watch);assert(right.held.position.equals(pos)&&right.held.parent===right.palm)}
 input.back=true;draw(people,watch);assert(!hand.visible);action('KeyE');assert.equal(me.ball,1);input.back=false
