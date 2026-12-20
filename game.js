@@ -25,6 +25,12 @@ function sound(p,r,k){
  audioAt(p,k)
 }
 function roll(p,a=p.a){
+ if(ready>0){
+ if(p===me&&!p.h&&!(p.rollHint>elapsed)){
+ notice(tr('躲藏結束後才能滾球|Roll after hiding ends|待機終了後に投球できます'));p.rollHint=elapsed+2.7
+ }
+ return
+ }
  if(!p.ball||p.dead||p.h||p.ramp||p.lastRoll>elapsed){
  if(p===me&&!p.h&&!p.dead)notice(tr(p.ramp?'請離開階梯再滾球|Leave stairs to roll|階段では使えません':'沒有可用的球|No ball ready|ボールなし'));return
  }
@@ -48,7 +54,7 @@ function chest(p,r=2.25){
  if(!gold&&p.ball>=cfg.limit)return false
  if(gold)p.gold++;else p.ball++
  c.time=cfg.cool
- if(p===me){stats.boxes++;notice(tr(gold?'獲得免死金牌|Medal acquired|メダル獲得':'獲得一顆球|Ball acquired|ボール獲得'));audioAt(p,'coin')}
+ if(p===me){stats.boxes++;p.pickups=(p.pickups||[]).filter(o=>o.until>elapsed&&o.gold!==gold);let text=tr(gold?'獲得免死金牌|Medal acquired|メダル獲得':'獲得一顆球|Ball acquired|ボール獲得');p.pickups.push({gold,text,until:elapsed+5.5});announcePickup(text);audioAt(p,'coin')}
  return true
 }
 function use(){
@@ -284,16 +290,15 @@ function move(p,dt){
 }
 function height(p){return H*(p.ramp?p.ramp.f+(p.z-25)/10:p.f)}
 function capture(h,p){
- if(p.gold){p.gold--;h.wait=5;p.immune=2;if(p===me)stats.saves++;if(p===me||h===me)notice(tr('金牌生效 · 獵人暫停 5 秒|Medal used · Hunter frozen 5s|メダル使用 · 5秒停止'));audioAt(p,'coin');return}
+ if(p.gold){p.gold--;h.wait=5;p.immune=2;if(p===me){stats.saves++;p.rescued=elapsed;p.pickups=(p.pickups||[]).filter(o=>!o.gold)}audioAt(p,'coin');return}
  p.dead=true;p.move=p.gait=0;p.fast=false;p.low=false;p.think=0;p.route=[];p.dest=null;p.goal=null;h.memory=null;h.wait=.55
  if(h===me)stats.catches++
  if(p!==me){
  let left=people.filter(o=>!o.h&&!o.dead).length
- let message=h===me?'全場廣播：你抓到一名逃亡者，該名逃亡者已淘汰。剩下 % 人|Announcement: You eliminated a runner. % left.|場内放送：あなたが逃走者を確保。残り%人':'一名逃亡者被捕，剩下 % 人|A runner was caught. % left.|逃走者が確保されました。残り%人'
- notices=notices.filter(n=>!n.capture||n.personal&&h!==me)
- if(h===me){stats.announcement=tr(message).replace('%',left);line(message.replaceAll('%',left),true)}
- else notice(tr(message).replace('%',left))
- Object.assign(notices.at(-1),{capture:true,personal:h===me})
+ let message=tr('一名逃亡者被捕，剩下 % 人|A runner was caught. % left.|逃走者が確保されました。残り%人').replace('%',left)
+ notices=notices.filter(n=>!n.capture)
+ notice(message);notices.at(-1).capture=true
+ if(me.h)stats.announcement=message
  }else notices=[]
  audioAt(p,'out')
  if(p===me){killer=h.id;watch=h.id;end(false)}

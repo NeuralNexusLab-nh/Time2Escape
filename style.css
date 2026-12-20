@@ -165,3 +165,28 @@ header,footer{border:0}
 .binary input::-webkit-slider-thumb{-webkit-appearance:none;background:white;width:22px;height:22px;border-radius:50%}
 .binary input::-moz-range-thumb{background:white;width:22px;height:22px;border:none;border-radius:50%}
 .binary:focus-within{outline:2px solid #72f5d4;outline-offset:3px;border-radius:8px}
+#vitals{width:max-content;max-width:53vw;background:#070e18de}
+#inventory{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:5px}
+#inventory small{font-size:.85em;color:#d7e3ef}
+#inventory span{display:inline-flex;align-items:center;white-space:nowrap}
+#inventory .fa{font-size:1.25em;margin-right:.25em}
+.goldItem{color:#ffda69}.ballItem{color:#8fe9ff}
+#lootBanner{top:29%;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw}
+#lootBanner>div{width:max-content;margin:4px auto;padding:.42em 1em;font-size:clamp(17px,3vmin,32px);background:linear-gradient(105deg,#07121ff5,#121622de);border:1px solid currentColor;border-radius:12px;box-shadow:0 6px 24px #0006;animation:pickup .25s ease-out}
+#lootBanner .fa{font-size:1.22em}
+@keyframes pickup{from{opacity:0;transform:translateY(-10px)}}
+#rollTouch:disabled{opacity:.38;filter:grayscale(1)}
+#rescue{left:50%;top:50%;z-index:3;pointer-events:none}
+.burst{display:grid;place-items:center;perspective:650px;animation:rescueFade 1.65s both}
+.burst>*{position:absolute}
+.burst strong{display:grid;place-items:center;width:clamp(70px,15vmin,144px);aspect-ratio:1;border-radius:50%;border:4px double #ffef9b;background:radial-gradient(circle at 36% 22%,#fff4a6,#ecae27 44%,#985110 80%);box-shadow:0 4px 0 #73380d,0 0 38px #ffbb32aa;animation:saveSpin 1.65s both}
+.burst strong .fa{font-size:clamp(36px,8vmin,78px);color:#713702;margin:0}
+.burst b{white-space:nowrap;color:#ffe195;font-size:clamp(18px,3vmin,32px);top:max(54px,10vmin);text-shadow:0 2px 6px black,0 0 10px black}
+.burst>i{height:12px;width:5px;background:#ffe581;box-shadow:0 0 8px orange;animation:spark 1.2s .15s both}
+@keyframes spark{from{transform:rotate(var(--angle)) translateY(3vmin)}to{transform:rotate(var(--angle)) translateY(var(--radius)) scale(.2);opacity:0}}
+@keyframes saveSpin{0%{transform:translateY(14vmin) scale(.18) rotateY(-310deg)}38%{transform:translateY(-1vmin) scale(1.12) rotateY(12deg)}65%{transform:none}100%{transform:translateY(3vmin) scale(.65)}}
+@keyframes rescueFade{0%,100%{opacity:0}12%,78%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.burst strong,.burst,#lootBanner>div{animation:none}.burst>i{display:none}}
+@media(max-height:540px){.mobile #vitals{padding:4px 7px}#inventory{font-size:11px;gap:3px 7px}#lootBanner{top:28%}#lootBanner>div{font-size:15px}}
+@media(max-width:500px){.mobile #vitals{max-width:47vw}.mobile #inventory{font-size:11px;gap:4px 7px}.mobile #inventory small{width:100%}}
+@media(max-height:410px){.mobile #stick{bottom:54px}}

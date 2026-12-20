@@ -42,6 +42,17 @@ function initScene(){
  c.fillStyle=['#887d74','#63717c','#645c5b'][f];c.fillRect(0,0,2048,1536)
  for(let i=0;i<55000;i++){c.fillStyle='rgba(232,215,192,.06)';c.fillRect(random()*2048,random()*1536,random()*5,1)}
  c.scale(25.6,25.6)
+ // Baked contact shadows and warm spill from the shop displays.
+ for(const [l,t,r,b] of L.units){
+ for(let i=1;i<=9;i++){
+ const d=i*.085;c.fillStyle='rgba(22,14,11,.059)';c.fillRect(l-d,t-d,r-l+2*d,b-t+2*d)
+ }
+ for(const z of [t,b]){
+ const g=c.createLinearGradient(0,z-1.4,0,z+1.4)
+ g.addColorStop(0,'#ffe3bb00');g.addColorStop(.5,'#ffe3bb37');g.addColorStop(1,'#ffe3bb00')
+ c.fillStyle=g;c.fillRect(l,z-1.4,r-l,2.8)
+ }
+ }
  for(let i=0;i<80;i+=2)for(let j=0;j<60;j+=2){c.strokeStyle='#232b3680';c.lineWidth=.026;c.strokeRect(i,j,2,2)}
  for(let z of [14,22,38,46]){c.fillStyle='#d2ac72';c.fillRect(0,z,80,.09)}
  for(let o of L.items)if(o.type&&o.y>3){let grad=c.createRadialGradient(o.x,o.z,0,o.x,o.z,5);grad.addColorStop(0,'#ffedcc66');grad.addColorStop(1,'#ffffef00');c.fillStyle=grad;c.fillRect(o.x-5,o.z-5,10,10)}
@@ -96,10 +107,31 @@ function initScene(){
  batch(pool,new T.MeshStandardMaterial({roughness:.54}));batch(lights,glow(0xffffff))
  block(scene,40,15.15,30,80,.25,60,0x282d3a)
  for(let i=0;i<6;i++)block(scene,33+i*2.8,14.98,30,2.5,.1,11,glow(0xbad9e8))
+ const posts=[]
  for(let r of ramps){
  let y=r.f*5
+ // Velvet ropes along the three sealed edges, leaving the approach clear.
+ const cord=new T.MeshStandardMaterial({color:0xe31529,roughness:.76,emissive:0x480008})
+ function rope(x,z,X,Z){
+ const path=new T.QuadraticBezierCurve3(new V(x,y+1,z),new V((x+X)/2,y+.51,(z+Z)/2),new V(X,y+1,Z))
+ mesh(scene,new T.TubeGeometry(path,12,.043,8,false),cord)
+ }
+ for(let side of [-1,1]){
+ const x=r.x+side*1.52
+ for(let z=25;z<=35;z+=2.5){
+ posts.push(new V(x,y,z))
+ if(z<35)rope(x,z,x,z+2.5)
+ }
+ }
+ rope(r.x-1.52,35,r.x+1.52,35)
  for(let i=0;i<25;i++){block(scene,r.x,y+i*.2,25.2+i*.4,3,.21,.4,metal);block(scene,r.x,y+.112+i*.2,25.03+i*.4,3,.02,.04,glow(0xffbc58))}
  for(let v of [-1,1])for(let h of [.14,.9,1.02])block(scene,r.x+v*1.52,y+2.5+h,30,.14,.1,11.2,h===.9?glow(0x74dcff):0x161b24).rotation.x=-Math.atan(.5)
+ }
+ const brass=new T.MeshStandardMaterial({color:0xd6ac69,metalness:.36,roughness:.29})
+ for(const [geometry,dy] of [[new T.CylinderGeometry(.033,.049,1,12),.5],[new T.CylinderGeometry(.15,.18,.08,16),.04],[new T.SphereGeometry(.071,12,8),1]]){
+ const batch=new T.InstancedMesh(geometry,brass,posts.length)
+ posts.forEach(({x,y,z},i)=>batch.setMatrixAt(i,new T.Matrix4().makeTranslation(x,y+dy,z)))
+ scene.add(batch)
  }
  let shadow=paint(64,64,c=>{let g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#000c');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(0,0,64,64)})
  figures=people.map(p=>avatar(p,shadow))
@@ -141,16 +173,19 @@ function initScene(){
  let wrist=group(hand),palm=group(wrist),cloth=me.h?0x12151b:0x233043,skin=me.h?0xf1f1ed:0xbf805e
  let sleeve=tube(wrist,0,-.034,.146,.077,.05,.285,cloth)
  sleeve.rotation.x=1.32
- let cuff=tube(wrist,0,-.004,.032,.057,.054,.047,me.h?0xeeeeed:0x141b29)
+ let cuff=tube(wrist,0,-.004,.032,.057,.054,.047,0xe4e5e2)
  cuff.rotation.x=1.32
  for(let j=0;j<3;j++)tube(wrist,0,-.018-j*.006,.077+j*.023,.058+j*.002,.058+j*.002,.01,me.h?0x21212b:0x344355).rotation.x=1.32
  // One continuous, rounded mitt with a fitted wrist.
- let glove=me.h?0xf3f2ec:0x303945
+ let glove=new T.MeshStandardMaterial({color:0xf7f6ef,roughness:.92})
  let shell=new T.SphereGeometry(1,24,18),pos=shell.attributes.position
  for(let i=0;i<pos.count;i++){
  let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
  const round=v=>Math.sign(v)*Math.pow(abs(v),.72)
- pos.setXYZ(i,.057*round(x)*(1-.19*z),.035*round(y)+.02*z*z,-.069+.09*round(z))
+ // Shape the thumb pad into the same fabric shell, on the inside of each hand.
+ const pad=Math.exp(-((z-.12)**2)*6)*max(0,-side*x)
+ const crease=.002*Math.exp(-((z-.68)**2)*240)
+ pos.setXYZ(i,.052*round(x)*(1-.23*z)-side*.023*pad,(.034-crease)*round(y)+.022*z*z+.006*pad,-.069+.09*round(z)+side*x*.009)
  }
  shell.computeVertexNormals()
  let mitt=mesh(palm,shell,glove)
@@ -199,8 +234,8 @@ function avatar(p,shadow){
  oval(arm,0,0,0,.084,.086,.087,coat);tube(arm,0,-.15,0,.081,.059,.32,coat)
  let elbow=group(arm,0,-.305,0);elbow.rotation.x=-.23
  tube(elbow,0,-.13,0,.064,.048,.29,h?coat:skin)
- oval(elbow,0,-.35,.019,.049,.092,.058,h?white:0x303945)
- if(h)tube(elbow,0,-.273,0,.051,.05,.041,white)
+ oval(elbow,0,-.35,.019,.049,.092,.058,white)
+ tube(elbow,0,-.273,0,.051,.05,.041,white)
  tube(leg,0,-.2,0,.102,.078,.47,pants)
  let knee=group(leg,0,-.416,0)
  tube(knee,0,-.19,0,.08,.06,.41,pants)
