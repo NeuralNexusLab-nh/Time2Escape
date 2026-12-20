@@ -27,8 +27,13 @@ for(let i=0;i<99;i++)move(h,.05);assert(h.wait>0)
 reset({chance:100});let chest0=me.crates[0];Object.assign(me,point(chest0.x,chest0.z,0));assert(chest(me));assert.equal(me.gold,1)
 for(let i=0;i<610;i++)move(me,.05);assert.equal(chest0.time,0);assert(dist(chest0,me)>0)
 reset();Object.assign(me,point(23,24,0),{a:0});input={z:1,fast:true}
-for(let i=0;i<165;i++)move(me,.033);assert.equal(me.f,1);assert(!me.ramp)
-input.z=-1;for(let i=0;i<180;i++)move(me,.033);assert.equal(me.f,0)
+for(let i=0;i<77;i++)move(me,.033);assert.equal(me.f,1);assert(!me.ramp)
+input.z=-1;for(let i=0;i<77;i++)move(me,.033);assert.equal(me.f,0)
+reset();me.e=20;input={}
+for(let i=0;i<18;i++)move(me,1/60)
+assert(Math.abs(me.e-21)<1e-6)
+input={z:1};for(let i=0;i<18;i++)move(me,1/60)
+assert(Math.abs(me.e-22)<1e-6)
 reset();me.e=.01;input={z:1,fast:true};move(me,.05);assert(me.tired);input={}
 for(let i=0;i<185;i++)move(me,.05);assert(!me.tired)
 reset();clock=90;tick(.01);assert(frenzy)
@@ -88,10 +93,9 @@ assert.equal(hand.userData.arms.length,2)
 let right=hand.userData.arms[1]
 assert(right.held.visible)
 for(let arm of hand.userData.arms){
- const {side,wrist,thumb,fingers,held}=arm
+ const {side,wrist,mitt,held}=arm
  assert(wrist.position.x*side>0)
- assert(thumb.position.x*side>0)
- assert(fingers[0].knuckle.position.x*side>fingers[3].knuckle.position.x*side)
+ assert(mitt.isMesh&&mitt.parent===arm.palm)
  assert.equal(held.visible,side===1)
  assert(wrist.rotation.z*side>0)
 }

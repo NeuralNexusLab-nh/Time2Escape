@@ -180,7 +180,7 @@ function decide(p){
  }
  let r=rs.sort((a,b)=>cost(a)-cost(b))[0]
  p.stair=r;p.stairUntil=elapsed+5;t=point(r.x,up?24.5:35.5,p.f)
- if(dist(p,t)<.75){p.x=r.x;p.z=up?25.02:34.98;p.ramp=r;p.up=up;p.route=[];return}
+ if(dist(p,t)<.75){p.x=r.x;p.z=up?25.02:34.98;p.ramp=r;p.up=up;p.fast=fast||p.h&&frenzy;p.route=[];return}
  }
  p.fast=fast||p.h&&(frenzy||p.chaseUntil>elapsed)
  if(clear(p,t,0,.29)){p.dest=t;p.route=[]}
@@ -197,7 +197,7 @@ function decide(p){
  p.a=a}
 }
 function move(p,dt){
- p.move=0;p.wait-=dt;p.peek-=dt;p.immune-=dt;p.rest-=dt;p.noise-=dt;p.focus-=dt
+ p.move=0;p.wait-=dt;p.peek-=dt;p.immune-=dt;p.rest=0;p.noise-=dt;p.focus-=dt
  p.view=cfg.vision
  if(p.wait<=0)p.lean=0
  for(let c of p.crates)if(c.time>0&&(c.time-=dt)<=0){Object.assign(c,supplySpot(levels[c.f],p,c),{time:0})}
@@ -222,7 +222,7 @@ function move(p,dt){
  let {x=0,z=0}=input;p.low=!!input.low&&!p.h;p.fast=!!input.fast&&!p.low||p.h&&frenzy
  dx=-x*cos(p.a)+z*sin(p.a);dz=z*cos(p.a)+x*sin(p.a)
  }
- let len=hypot(dx,dz),fast=p.fast&&!p.ramp&&(!p.tired||p.h&&frenzy),speed=p.ramp?2:p.lock?4:p.low?1:fast?p.h?cfg.hs:cfg.speed:2
+ let len=hypot(dx,dz),fast=p.fast&&(!p.tired||p.h&&frenzy),speed=p.lock?4:p.low?1:fast?p.h?cfg.hs:cfg.speed:2
  p.gait=(p.gait||0)*Math.exp(-dt*12)
  if(!bot&&!p.ramp){
  let scale=speed/max(1,len),tx=dx*scale,tz=dz*scale
@@ -232,7 +232,7 @@ function move(p,dt){
  if(!len&&hypot(p.vx,p.vz)>.01){len=1;fast=false}
  }else p.vx=p.vz=0
  if(len&&p.wait<=0){
- if(fast&&!p.lock&&!(p.h&&frenzy)){p.e=max(0,p.e-dt);p.rest=2;if(!p.e)p.tired=true}
+ if(fast&&!p.lock&&!(p.h&&frenzy)){p.e=max(0,p.e-dt);p.rest=1;if(!p.e)p.tired=true}
  let scale=speed*dt/max(1,len),x=p.x+dx*scale,z=p.z+dz*scale,ox=p.x,oz=p.z
  if(!bot&&!p.ramp){x=ox+p.vx*dt;z=oz+p.vz*dt}
  for(let q of people){
@@ -273,7 +273,7 @@ function move(p,dt){
  }
  }
  }
- if(p.rest<=0){p.e=min(p.maxE,p.e+dt*(p.move?.75:1.5)*cfg.regen);if(p.e>=min(10,p.maxE))p.tired=false}
+ if(p.rest<=0){p.e=min(p.maxE,p.e+dt/0.3*cfg.regen);if(p.e>=min(10,p.maxE))p.tired=false}
  if(p===me&&p.fast&&p.move&&p.maxE-p.e>=10&&p.maxE-p.e<40&&(p.breathAt||0)<elapsed){audioAt(p,'breath');p.breathAt=elapsed+1.46}
  if(!p.h&&!p.dead&&p.maxE-p.e>=40&&p.noise<=0){sound(p,p.maxE-p.e>=50?15:8,'breath');p.noise=1}
 }

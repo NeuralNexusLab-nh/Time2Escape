@@ -34,3 +34,5 @@ The character rigs and mall geometry are procedural. Stairs are continuous ramps
 Original work © 2026 NeuralNexusLab. All Rights Reserved. Three.js r160 is included under the MIT license in THREE-LICENSE.txt.
 
 The three floors adapt the real retail categories. Corridors and obstacles are designed for gameplay. Unofficial, unaffiliated project. Default runner/hunter speeds in m/s are 7/5 (Easy), 5/6 (Normal), 4/7 (Hard). Use E to roll. Mouse clicks only capture the pointer during keyboard play.
+
+Stamina recovers immediately at one second of stamina every 0.3 seconds when walking or resting at the default recovery setting.

@@ -104,7 +104,7 @@ function hud(list,i){
  let msg='',key=mobile?'':'[F] '
  if(me.wait>0)msg=tr('等待 |Wait |待機 ')+Math.ceil(me.wait)+'s'
  else if(me.lock)msg=tr('強制撿球|Fetch ball|回収中')
- else if(me.ramp)msg=tr('手扶梯 · 步行|Stairs · Walk|階段・徒歩')
+ else if(me.ramp)msg=tr('階梯 · 可加速|Stairs · Sprint available|階段でも加速可能')
  else if(me.crates.some(c=>inReach(me,c)))msg=me.ball>=cfg.limit&&me.gold>=cfg.medals?tr('道具已滿|Inventory full|持ち物がいっぱい'):key+tr('開箱 · 走近自動領取|Open · Auto pickup nearby|開ける · 接近で自動取得')
  else if(!me.h&&lifts.some(l=>hypot(l.x-me.x,l.z-me.z)<3.2))msg=key+tr('電梯|Lift|エレベーター')+(lift?.t>0?' '+Math.ceil(lift.t)+'s':'')
  else if(me.tired)msg=tr('體力耗盡|Exhausted|体力切れ')

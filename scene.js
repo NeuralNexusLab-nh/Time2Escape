@@ -144,25 +144,19 @@ function initScene(){
  let cuff=tube(wrist,0,-.004,.032,.057,.054,.047,me.h?0xeeeeed:0x141b29)
  cuff.rotation.x=1.32
  for(let j=0;j<3;j++)tube(wrist,0,-.018-j*.006,.077+j*.023,.058+j*.002,.058+j*.002,.01,me.h?0x21212b:0x344355).rotation.x=1.32
- oval(palm,0,0,-.053,.057,.031,.083,skin)
- oval(palm,side*.028,.009,-.042,.033,.025,.05,skin)
- let fingers=[]
- for(let i=0;i<4;i++){
- let knuckle=group(palm,side*(1.5-i)*.024,0,-.102+.009*abs(i-1))
- let length=[.045,.048,.043,.035][i],radius=.0134-i*.00065
- let joint=group(knuckle,0,0,-length)
- oval(knuckle,0,0,-length*.48,radius,radius,length*.74,skin)
- oval(joint,0,0,-.015,radius*.95,radius*.95,.025,skin)
- let tip=group(joint,0,0,-.032)
- oval(tip,0,0,-.009,radius*.87,radius*.91,.018,skin)
- fingers.push({knuckle,joint,tip})
+ // One continuous, rounded mitt with a fitted wrist.
+ let glove=me.h?0xf3f2ec:0x303945
+ let shell=new T.SphereGeometry(1,24,18),pos=shell.attributes.position
+ for(let i=0;i<pos.count;i++){
+ let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+ const round=v=>Math.sign(v)*Math.pow(abs(v),.72)
+ pos.setXYZ(i,.057*round(x)*(1-.19*z),.035*round(y)+.02*z*z,-.069+.09*round(z))
  }
- let thumb=group(palm,side*.043,.008,-.036)
- oval(thumb,0,0,-.022,.021,.019,.039,skin)
- oval(thumb,-side*.008,.007,-.064,.016,.016,.03,skin).rotation.y=side*.35
+ shell.computeVertexNormals()
+ let mitt=mesh(palm,shell,glove)
  let held=oval(palm,0,.097,-.092,.087,.087,.087,0xcd202a)
  mesh(held,new T.TorusGeometry(.999,.018,7,52),0xffe0bb).rotation.x=.8
- return {side,wrist,palm,thumb,fingers,held}
+ return {side,wrist,palm,mitt,held}
  })
  pitch=0;topView=false
 }
@@ -205,9 +199,7 @@ function avatar(p,shadow){
  oval(arm,0,0,0,.084,.086,.087,coat);tube(arm,0,-.15,0,.081,.059,.32,coat)
  let elbow=group(arm,0,-.305,0);elbow.rotation.x=-.23
  tube(elbow,0,-.13,0,.064,.048,.29,h?coat:skin)
- oval(elbow,0,-.336,.015,.043,.066,.053,h?white:skin)
- for(let i=0;i<4;i++)oval(elbow,0,-.394,i*.024-.024,.019,.046,.014,h?white:skin)
- oval(elbow,-s*.032,-.346,.05,.024,.046,.02,h?white:skin)
+ oval(elbow,0,-.35,.019,.049,.092,.058,h?white:0x303945)
  if(h)tube(elbow,0,-.273,0,.051,.05,.041,white)
  tube(leg,0,-.2,0,.102,.078,.47,pants)
  let knee=group(leg,0,-.416,0)
@@ -275,7 +267,7 @@ function draw(list,idx,rewind=false){
  hand.visible=!rewind&&p===me&&!p.dead&&!topView&&!input.back
  let size=Math.tan(camera.fov*PI/360)/.75
  for(let arm of hand.userData.arms){
- let {side,wrist,palm,thumb,fingers,held}=arm
+ let {side,wrist,palm,mitt,held}=arm
  let right=side===1,reach=right?sin(PI*release)**2:0
  let grip=right&&p.ball>0&&release>.74
  let swing=side*blend*sin(stride+.32),cycle=cos(stride+.32)*blend
@@ -286,14 +278,8 @@ function draw(list,idx,rewind=false){
  palm.rotation.x=.07*cos(t*2)+reach*.29
  held.visible=grip
  if(grip)held.scale.setScalar(.087*min(1,(release-.74)*6))
- let curl=grip?.74:(.67+run*.25)*(1-reach*.96)
- for(let [j,finger] of fingers.entries()){
- finger.knuckle.rotation.x=curl*(.73+j*.09)
- finger.knuckle.rotation.y=side*(j-1.5)*(.043+.065*reach)
- finger.joint.rotation.x=curl*1.2
- finger.tip.rotation.x=curl*.77
- }
- thumb.rotation.set(.49+curl*.42,-side*(.62-.39*curl),-side*.21)
+ mitt.rotation.x=grip?.1:.33*(1-reach)
+ mitt.scale.z=grip?1:.82+.18*reach
  }
  renderer.render(scene,camera)
 }
