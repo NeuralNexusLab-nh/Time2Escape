@@ -64,7 +64,7 @@ textarea{width:100%;user-select:text}
 #stick i{width:42%;height:42%;left:29%;top:29%;background:#ffffff69}
 #actions{position:absolute;bottom:5%;right:3%;display:grid;grid-template-columns:repeat(3,var(--unit));gap:7px}
 #actions button{border-radius:50%;height:var(--unit);padding:1px;background:#12192399;border-color:#fff7;font-size:12px}
-#actions button.active,#actions button:last-child{background:#e73145bd}
+#actions button.active{background:#e73145bd}
 #spectate{bottom:4%;width:90%}
 #spectate button{font-size:12px;margin:2px;padding:7px}
 .mobile #map{inset:4% 11% auto auto;width:clamp(85px,14vw,175px)}
