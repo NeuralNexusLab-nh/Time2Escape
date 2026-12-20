@@ -50,7 +50,7 @@ function mall(f){
  add(x+(x<40?1.56:-1.56),30,.08,.05,3.3,0x252936)
  add(x+(x<40?1.6:-1.6),30,.15,.9,.14,0x49ffdc,3.6,1)
  }
- for(let x of [7,19,31,49,61,73])for(let z of [16,23,37,44]){
+ for(let x of [7,19,31,49,63,73])for(let z of [16,23,37,44]){
  wall(x,z,1.25,1.25,4.95,0x9d9185)
  for(let y of [.1,4.2])add(x,z,1.34,1.34,.14,0xffdc9d,y,1)
  }
@@ -68,8 +68,47 @@ function mall(f){
  for(let dx of [-1.55,1.55])wall(r.x+dx,30,.15,10,1,0,true)
  wall(r.x,low?35:25,3,.1,1,0,true)
  }
+ // Offset stalls and benches keep diagonal routes open.
+ for(let x of [6,15,24,32,48,56,65,74])for(let z of [18,42]){
+ if([32,48].includes(x))continue
+ let h=f===1?1.55:.94
+ wall(x,z,2.7,1.15,h,0x573c32)
+ add(x,z,2.84,1.29,.085,0xc8ae8e,h)
+ for(let j=-1;j<=1;j++)add(x+j*.79,z,.44,.54,.34,[0xac6246,0xf0dcb5,0x446874][j+1],h+.085)
+ add(x,z,2.8,1.23,.035,0xffbd6a,.15,1)
+ }
+ for(let x of [12,68])for(let z of [22,38])wall(x,z,1.22,1.22,1.42,0,true)
+ for(let x of [16,64,30,50])for(let z of [27,33]){
+ let dir=x<40?1:-1
+ wall(x,z,1,3,1.08,0x4e3830)
+ add(x,z,1.08,3.04,.13,0xbb8e60,1.07)
+ add(x+dir*.39,z,.12,3,1.35,0x906349)
+ }
+ for(let z of [27.6,32.4])for(let x of [35,45]){
+ if(f)continue
+ wall(x,z,3.6,1.1,1.05,0x362932)
+ add(x,z,3.74,1.24,.08,0xd9c19b,1.05)
+ add(x,z,3.64,1.14,.045,0xffbf7b,.86,1)
+ add(x+.93,z,.78,.25,.48,0x151a23,1.13)
+ }
+ for(let x of [21,59])for(let z of [15,45]){
+ wall(x,z,1.8,.32,2.68,0x172431)
+ for(let j of [-1,1])add(x+j*.84,z,.044,.35,2.62,0xffe2af,0,1)
+ }
  for(let x=4;x<80;x+=8)for(let z of [15,22,38,45]){
  add(x,z,5,.18,.07,0xffeed3,4.82,1)
+ }
+ for(let z of [13.6,46.4]){
+ add(40,z,75,.84,.35,0x131923,4.42)
+ add(40,z+(z<30?.45:-.45),75,.055,.048,0xffc990,4.46,1)
+ }
+ for(let z of [16,23,37,44])for(let x of [7,19,31,49,63,73]){
+ add(x,z,1.45,1.45,.17,0x262735,.02)
+ for(let side of [-1,1]){
+ add(x+.635*side,z,.025,1.18,3.91,0x524138,.28)
+ add(x,z+.635*side,1.18,.025,3.91,0x4e3931,.28)
+ for(let j=-3;j<=3;j++)add(x+j*.15,z+.662*side,.062,.045,3.87,0x896145,.28)
+ }
  }
  let L={items,signs,walls,cells,walk,spots:[]};levels[f]=L
  for(let i=0;i<W*D;i++){let x=i%W+.5,z=floor(i/W)+.5

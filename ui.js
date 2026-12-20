@@ -11,13 +11,15 @@ $('language').onchange=e=>{prefs.lang=+e.target.value;save('prefs',prefs);langua
 function page(fn,html,overlay=false){
  screenFn=fn;state='menu';document.exitPointerLock?.();$('menu').hidden=false;$('hud').hidden=true;$('menu').className=overlay?'overlay':fn===home?'':'inside';$('panel').className=fn===home?'home':'';$('panel').innerHTML=html;$('menu').scrollTop=0
 }
-function home(){page(home,'<div class="tag">01　 /　 NEXUS PLAZA</div><h1>TIME<em>2</em>ESCAPE</h1><div class="slogan">EVERY SECOND COUNTS</div>'+btn(tr(play)+' <span>↗</span>','setup()','primary')+'<div class="nav">'+btn(manual,'guide()')+btn(records,'historyPage()')+btn(settings,'options()')+'</div>')}
-function guide(){page(guide,homeBtn()+'<h2>'+tr(manual)+'</h2><p>'+tr('撐到倒數結束。獵人碰到你就出局，最後 90 秒獵人體力無限。快走消耗 40 秒體力後的喘氣聲會引來獵人。|Survive the timer. A touch ends your run. Hunters have unlimited stamina in the last 90 seconds. After 40 seconds of effort they can hear your breathing.|制限時間まで逃げ切ろう。接触で脱落。最後の90秒はハンターの体力無限。40秒分の体力を使うと息遣いで気づかれる。')+'</p><p>'+tr('黃色箱子補球或金牌。向地面滾球引開看得見球或 10 公尺內的獵人。金牌自動抵銷一次捕獲。青色階梯直接走上去，紫色電梯按 F 呼叫。|Gold cases give balls or medals. Roll a ball to divert hunters in sight or within 10 m. A medal blocks one capture. Walk onto cyan stairs or call purple lifts with F.|金色の箱からボールかメダルを入手。ボールを転がして、視認したハンターや10m以内のハンターを誘導。メダルは一度確保を防ぐ。水色の階段は徒歩、紫のエレベーターはF。')+'</p><p>'+tr('獵人模式請碰觸所有逃亡者。必須撿球，不能搭電梯。手機用左搖桿，右側滑動轉向。|As a hunter, tag every runner. Fetching balls is mandatory. No lifts. Touch devices use the left stick and swipe to look.|ハンターは全員を捕まえよう。ボール回収は強制。エレベーター禁止。左スティックで移動、スワイプで視点操作。')+'</p><p>WASD / Shift / Ctrl　'+tr('移動、快走、蹲下|Move, rush, crouch|移動・速歩・しゃがむ')+'<br>Q E / R / F　'+tr('探頭、回頭、互動|Lean, look back, use|覗く・振り返る・使う')+'<br>Click / M / Esc　'+tr('滾球、地圖、暫停|Roll, map, pause|投球・地図・停止')+'</p>'+btn(play,'setup()','primary'))}
+function home(){
+ page(home,'<div class="eyebrow"><i></i>'+tr('閉店後的追逐|After hours|閉店後の追跡')+'</div><h1>TIME<em>2</em><br>ESCAPE</h1><p class="lead">'+tr('聽腳步，找出口。撐到最後一秒。|Trust your ears. Stay ahead until zero.|足音を聞け。最後の一秒まで逃げ切れ。')+'</p><div class="launch">'+btn(tr(play)+'<span>⟶</span>','setup()','primary')+'</div><nav class="nav">'+btn(manual,'guide()')+btn(records,'historyPage()')+btn(settings,'options()')+'</nav>')
+}
+function guide(){page(guide,homeBtn()+'<h2>'+tr(manual)+'</h2><p>'+tr('撐到倒數結束。獵人碰到你就出局，最後 90 秒獵人體力無限。快走消耗 40 秒體力後的喘氣聲會引來獵人。|Survive the timer. A touch ends your run. Hunters have unlimited stamina in the last 90 seconds. After 40 seconds of effort they can hear your breathing.|制限時間まで逃げ切ろう。接触で脱落。最後の90秒はハンターの体力無限。40秒分の体力を使うと息遣いで気づかれる。')+'</p><p>'+tr('黃色箱子補球或金牌。向地面滾球引開看得見球或 10 公尺內的獵人。金牌自動抵銷一次捕獲。青色階梯直接走上去，紫色電梯按 F 呼叫。|Gold cases give balls or medals. Roll a ball to divert hunters in sight or within 10 m. A medal blocks one capture. Walk onto cyan stairs or call purple lifts with F.|金色の箱からボールかメダルを入手。ボールを転がして、視認したハンターや10m以内のハンターを誘導。メダルは一度確保を防ぐ。水色の階段は徒歩、紫のエレベーターはF。')+'</p><p>'+tr('獵人模式請碰觸所有逃亡者。必須撿球，不能搭電梯。手機用左搖桿，右側滑動轉向。|As a hunter, tag every runner. Fetching balls is mandatory. No lifts. Touch devices use the left stick and swipe to look.|ハンターは全員を捕まえよう。ボール回収は強制。エレベーター禁止。左スティックで移動、スワイプで視点操作。')+'</p><p>WASD / Shift / Ctrl　'+tr('移動、快走、蹲下|Move, rush, crouch|移動・速歩・しゃがむ')+'<br>Z X / R / F　'+tr('探頭、回頭、互動|Lean, look back, use|覗く・振り返る・使う')+'<br>Q E / M / Esc　'+tr('滾球、地圖、暫停|Roll, map, pause|投球・地図・停止')+'</p>'+btn(play,'setup()','primary'))}
 function historyPage(){page(historyPage,homeBtn()+'<h2>'+tr(records)+'</h2>'+scores.map(s=>'<label>'+s.date+'　'+s.mode+'<b>'+(s.win?'★ ':'')+timeStr(s.t)+'　'+s.m+' m</b></label>').join('')+'<p>NXLabTW　 /　 Three.js r160 · MIT</p>')}
 const modes=['SOLO','SQUAD','GROUP','CUSTOM','EXPLORE','HUNTER']
 function setup(){
- let i=modes.indexOf(chosen),des=['1 × 2','4 × 4','20 × 5','自訂規則|Rule editor|カスタム','自由探索|Free roam|自由探索','獵人視角|Play hunter|ハンター視点']
- page(setup,homeBtn()+'<h2>'+tr('選擇模式|Select mode|モード選択')+'</h2><div class="grid">'+modes.map((m,j)=>btn(m+'<span>'+tr(des[j])+'</span>','choose('+j+')',i===j?'selected':'')).join('')+'</div>'+
+ let i=modes.indexOf(chosen),des=['獨自對抗 2 名獵人|Alone against 2 hunters|1人対ハンター2人','4 人小隊 · 4 名獵人|4 runners · 4 hunters|4人対ハンター4人','20 人逃亡 · 5 名獵人|20 runners · 5 hunters|20人対ハンター5人','自訂規則及分享|Edit and share rules|ルールを共有','無限時間 · 自由探索|Explore without a timer|時間無制限で探索','化身獵人 · 追捕逃亡者|Hunt the runners|ハンターとして追跡']
+ page(setup,homeBtn()+'<h2>'+tr('選擇模式|Choose a mode|モード選択')+'</h2><div class="grid">'+modes.map((m,j)=>btn('<small>0'+(j+1)+'</small>'+m+'<span>'+tr(des[j])+'</span>','choose('+j+')',i===j?'selected':'')).join('')+'</div>'+
  (i===3?btn('編輯與分享|Edit & share|編集と共有','editor()'):i===4?'':'<div class="row">'+['簡單|Easy|簡単','普通|Normal|普通','困難|Hard|難しい'].map((v,j)=>btn(v,'difficulty='+j+';setup()',j===difficulty?'selected':'')).join('')+'</div><div class="row">'+[5,10,20,30,45].map(n=>btn(n+' min','duration='+n+';setup()',n===duration?'selected':'')).join('')+'</div>')+'<div class="row">'+btn('進入商場 →|Enter mall →|入場する →','launch()','primary')+'</div>')
 }
 function choose(i){chosen=modes[i];setup()}
@@ -57,13 +59,55 @@ function observer(){
 function rateChange(){rate=rate===2?.25:rate*2;return '×'+rate}
 function cycle(d){do{watch=(watch+d+people.length)%people.length}while(people[watch].dead&&state!=='replay')}
 function timeStr(t){t=Math.ceil(t);return String(floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+let noiseBuffer,room
+function initAudio(){
+ if(room)return
+ noiseBuffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
+ let samples=noiseBuffer.getChannelData(0)
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ room=ac.createGain();room.gain.value=.82;room.connect(ac.destination)
+ for(let [delay,gain] of [[.042,.16],[.093,.084],[.132,.04]]){
+ let d=ac.createDelay(),g=ac.createGain(),filter=ac.createBiquadFilter()
+ d.delayTime.value=delay;g.gain.value=gain;filter.frequency.value=2000
+ room.connect(d).connect(filter).connect(g).connect(ac.destination)
+ }
+}
 function audioAt(p,k){
- if(!ac||!prefs.volume)return
+ if(!ac||!prefs.volume||typeof ac.createBuffer!=='function')return
  let a=people[watch],d=dist(a,p);if(d>28)return
- let g=ac.createGain(),o=ac.createOscillator(),pan=ac.createStereoPanner(),t=ac.currentTime
- pan.pan.value=sin(a.a-angle(a,p));let f={bell:865,hit:94,step:95,shoe:174,breath:62,out:311,roll:137,coin:1220}[k]||400
- let len=k==='bell'?.95:k==='out'?.65:k==='breath'?.42:.14
- o.type=k==='shoe'?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(k==='coin'?1700:k==='bell'?840:f*.36,t+len)
- g.gain.setValueAtTime(.003*prefs.volume/(1+d*.35),t);g.gain.exponentialRampToValueAtTime(.0001,t+len)
- o.connect(g).connect(pan).connect(ac.destination);o.start();o.stop(t+len)}
+ initAudio()
+ let pan=ac.createStereoPanner(),t=ac.currentTime,wall=d>1&&!clear(a,p),pitch=.9+random()*.18
+ pan.pan.value=d<.1?0:sin(a.a-angle(a,p))
+ let master=ac.createGain();master.gain.value=prefs.volume*.01*(wall?.25:1)/(1+d*.26)
+ pan.connect(master).connect(room)
+ function layer(start,duration,freq,end,level,noise=false,attack=.003){
+ let source=noise?ac.createBufferSource():ac.createOscillator(),g=ac.createGain(),time=t+start
+ let f
+ if(noise){
+ source.buffer=noiseBuffer
+ let filter=ac.createBiquadFilter();filter.type='bandpass';filter.Q.value=.82;f=filter.frequency
+ source.connect(filter).connect(g)
+ }else{f=source.frequency;source.connect(g)}
+ f.setValueAtTime(freq,time);f.exponentialRampToValueAtTime(end,time+duration)
+ g.gain.setValueAtTime(.00001,time);g.gain.linearRampToValueAtTime(level,time+attack);g.gain.exponentialRampToValueAtTime(.00001,time+duration)
+ g.connect(pan);if(noise)source.start(time,random()*.4);else source.start(time)
+ source.stop(time+duration+.01)
+ }
+ if(k==='shoe'||k==='step'){
+ let hard=k==='shoe',amp=p.low?.25:1
+ layer(0,.19,(hard?154:105)*pitch,46,.31*amp)
+ layer(0,.085,hard?3800:980,510,(hard?.57:.29)*amp,true)
+ layer(.052,.145,hard?1580:630,180,.32*amp,true)
+ layer(.081,.18,1760,690,.079*amp,true,.024)
+ }else if(k==='breath'){
+ layer(0,.48,1150,1960,.092,true,.19)
+ layer(.4,.57,1370,450,.205,true,.125)
+ }else if(k==='hit'){
+ layer(0,.24,240,43,.46);layer(0,.18,960,157,.56,true)
+ }else if(k==='roll'){
+ layer(0,.84,414,157,.22,true,.06);layer(.063,.18,172,92,.24)
+ }else if(k==='bell'||k==='coin'){
+ for(let i=0;i<2;i++){let f=(k==='bell'?739:986)*(i?1.335:1);layer(i*.13,.97,f,f,.14);layer(i*.13,.39,f*2,f*2,.05)}
+ }else{layer(0,.72,320,48,.27);layer(.2,.71,183,39,.26)}
+}
 function line(s){notice(tr(s));if(prefs.voice&&window.speechSynthesis&&!speechSynthesis.speaking){let u=new SpeechSynthesisUtterance(tr(s));u.lang=document.documentElement.lang;u.volume=prefs.volume/100;speechSynthesis.speak(u)}}

@@ -1,13 +1,20 @@
 'use strict'
 let keys={},mobile,stick={x:0,z:0},last=0,drag=null,gameButtons=[],fps=60,lastMap=0
 function resetInput(){keys={};stick={x:0,z:0};drag=null;input={};$('stick').firstChild.style.transform=''}
-function lockPointer(){try{$('view').requestPointerLock?.()?.catch(()=>{})}catch{}}
+let locking=false,wasLocked=false
+function lockPointer(){
+ if(document.pointerLockElement||locking||me.dead)return
+ locking=true
+ try{let req=$('view').requestPointerLock();req?.catch(()=>{locking=false})}catch{locking=false}
+}
+document.addEventListener('pointerlockerror',()=>{locking=false})
+
 function action(code){
  if(state!=='live')return
  if(code==='Escape'){if(me.dead)results();else pause();return}
  if(me.dead)return
  if(code==='KeyF')use()
- if(code==='Space')roll(me)
+ if(code==='KeyQ'||code==='KeyE'||code==='Space')roll(me)
  if(code==='KeyM')$('map').classList.toggle('big')
 }
 onkeydown=e=>{if(state==='menu')return
@@ -24,25 +31,25 @@ $('view').oncontextmenu=e=>e.preventDefault()
 $('view').onpointerdown=e=>{
  if(state!=='live')return
  if(e.pointerType==='mouse'&&document.pointerLockElement){
- if(e.button===0)roll(me);if(e.button===2)keys.aim=true;return}
- if(e.pointerType==='mouse'&&!mobile)lockPointer()
+ if(e.button===2)keys.aim=true;return}
+ if(e.pointerType==='mouse'&&!mobile&&!me.dead){lockPointer();return}
  drag=e.pointerId;$('view').setPointerCapture(e.pointerId)}
 $('view').onpointermove=e=>{if(!document.pointerLockElement&&e.pointerId===drag)look(e.movementX*2,e.movementY*2)}
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement)look(e.movementX,e.movementY)})
 onpointerup=e=>{if(e.pointerId===drag)drag=null;if(e.button===2)keys.aim=false}
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state==='live'&&!mobile&&!me.dead)pause()})
+document.addEventListener('pointerlockchange',()=>{locking=false;let prev=wasLocked;wasLocked=document.pointerLockElement===$('view');if(wasLocked)drag=null;else if(prev&&state==='live'&&!mobile&&!me.dead)pause()})
 let pad=$('stick')
 function steer(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=max(r.width*.34,hypot(x,y));stick={x:x/d,z:-y/d};pad.firstChild.style.transform='translate('+stick.x*78+'%,'+(-stick.z*78)+'%)'}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);steer(e)}
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steer(e)}
 pad.onlostpointercapture=()=>{stick={x:0,z:0};pad.firstChild.style.transform=''}
 function touchSetup(){
- mobile=prefs.touch||matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1
+ mobile=prefs.touch||matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1&&!matchMedia('(pointer:fine)').matches
  $('hud').className=mobile?'mobile':'';$('touch').hidden=!mobile||me.dead;$('spectate').hidden=true
  if(me.dead){observer();return}
  $('touch').style.setProperty('--unit','clamp(40px,'+prefs.layout*.06+'vw,75px)')
  $('actions').innerHTML=''
- for(let [key,name,toggle] of [['KeyQ','↖'],['KeyR','↶'],['KeyE','↗'],['ControlLeft','蹲|Low|屈む',1],['ShiftLeft','快走|Rush|速歩',1],['KeyF','使用|Use|使う'],['Space','●']]){
+ for(let [key,name,toggle] of [['KeyZ','↖'],['KeyR','↶'],['KeyX','↗'],['ControlLeft','蹲|Low|屈む',1],['ShiftLeft','快走|Rush|速歩',1],['KeyF','使用|Use|使う'],['Space','滾球|Roll|投球']]){
  if(me.h&&['ControlLeft','Space','KeyF'].includes(key))continue
  let b=document.createElement('button');b.textContent=tr(name);$('actions').append(b)
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[key]=toggle?!keys[key]:true;b.classList.toggle('active',keys[key]);action(key)}
@@ -51,7 +58,7 @@ function touchSetup(){
 function controls(dt){
  let g=navigator.getGamepads?.()?.[0],axis=i=>abs(g?.axes[i])>.15?g.axes[i]:0,b=i=>g?.buttons[i]?.pressed
  if(g){look(axis(2)*dt*950,axis(3)*dt*950);['KeyF','ControlLeft','Space','KeyM','','','','Space','','Escape'].forEach((key,i)=>{if(b(i)&&!gameButtons[i])action(key);gameButtons[i]=b(i)})}
- input={x:stick.x+axis(0)+(+!!keys.KeyD)-(+!!keys.KeyA),z:stick.z-axis(1)+(+!!keys.KeyW)-(+!!keys.KeyS),back:keys.KeyR||b(4),low:keys.ControlLeft||keys.KeyC||b(1),fast:keys.ShiftLeft||keys.ShiftRight||b(5),lean:+!!keys.KeyE-+!!keys.KeyQ}
+ input={x:stick.x+axis(0)+(+!!keys.KeyD)-(+!!keys.KeyA),z:stick.z-axis(1)+(+!!keys.KeyW)-(+!!keys.KeyS),back:keys.KeyR||b(4),low:keys.ControlLeft||keys.KeyC||b(1),fast:keys.ShiftLeft||keys.ShiftRight||b(5),lean:+!!keys.KeyX-+!!keys.KeyZ}
  look((+!!keys.ArrowRight-+!!keys.ArrowLeft)*dt*850,(+!!keys.ArrowDown-+!!keys.ArrowUp)*dt*650)
 }
 function mini(p,list){
@@ -80,7 +87,7 @@ function hud(list,i){
  else if(me.crates.some(c=>!c.time&&dist(c,me)<1.9))msg=key+tr('開啟寶箱|Open case|箱を開ける')
  else if(!me.h&&lifts.some(l=>hypot(l.x-me.x,l.z-me.z)<3.2))msg=key+tr('電梯|Lift|エレベーター')+(lift?.t>0?' '+Math.ceil(lift.t)+'s':'')
  else if(me.tired)msg=tr('體力耗盡|Exhausted|体力切れ')
- else if(keys.aim&&me.ball)msg='●　↓　5 m/s'
+ else if(keys.aim&&me.ball)msg='Q / E　●　5 m/s'
  else if(!mobile&&!document.pointerLockElement&&!me.dead)msg=tr('點擊控制視角|Click to look|クリックで視点操作')
  $('hint').textContent=me.dead?'':msg
  if(performance.now()-lastMap>70){mini(p,list);lastMap=performance.now()}
@@ -90,8 +97,11 @@ function frame(now){
  if(state==='menu')return
  let dt=clamp((now-last)/1000,.001,.18);last=now;fps=.95*fps+.05/dt
  if(state==='live'){
+ if(!me.dead&&!mobile&&!document.pointerLockElement&&$('view').requestPointerLock&&!navigator.getGamepads?.()?.[0]){
+  draw(people,watch);hud(people,watch);$('hint').textContent=tr('點一下鎖定滑鼠並開始  ·  Esc 暫停|Click to capture mouse  ·  Esc to pause|クリックで視点固定  ·  Esc で停止');return
+ }
  controls(dt);if(state!=='live')return
- for(let left=dt;left>0&&!ended;left-=1/30)tick(min(1/30,left))
+ for(let left=dt;left>0&&!ended;left-=1/60)tick(min(1/60,left))
  if(ended)return
  draw(people,watch);hud(people,watch)
  }else{

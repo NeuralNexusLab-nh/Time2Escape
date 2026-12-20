@@ -1,12 +1,12 @@
 # Time2Escape
 
-![Nexus Plaza](cover.png)
+![a shopping mall](cover.png)
 
-A first-person chase through three floors of Nexus Plaza. Survive until the clock reaches zero, or play as a hunter. All other characters run locally. No sign-in, server database or CDN is required.
+A first-person chase through three floors of a shopping mall. Survive until the clock reaches zero, or play as a hunter. All other characters run locally. No sign-in, server database or CDN is required.
 
 ## Play
 
-Open index.html on a desktop with WebGL, or run `node serve.cjs` and visit http://127.0.0.1:49182/. For phones and tablets, serve this directory on a static HTTPS host. Use landscape orientation. The service worker caches the game after the first successful online visit.
+Open index.html on a desktop with WebGL, or run `node serve.cjs` and visit http://127.0.0.1:8080/. For phones and tablets, serve this directory on a static HTTPS host. Use landscape orientation. The service worker caches the game after the first successful online visit.
 
 | Mode | Runners | Hunters |
 | --- | ---: | ---: |
@@ -17,7 +17,7 @@ Open index.html on a desktop with WebGL, or run `node serve.cjs` and visit http:
 | EXPLORE | 1 | 0 |
 | HUNTER | 20 | 5 including you |
 
-WASD moves, Shift speeds up, Ctrl crouches, Q/E lean, R looks back, F interacts, left click rolls a ball, M enlarges the map, Tab lists participants and Esc pauses. Click the game to capture the mouse. Arrow keys also turn the camera. On touchscreens, drag the left stick, swipe the scene to look and use the buttons on the right.
+WASD moves, Shift speeds up, Ctrl crouches, Z/X lean, R looks back, F interacts, Q or E rolls a ball, M enlarges the map, Tab lists participants and Esc pauses. Click the game to capture the mouse. Arrow keys also turn the camera. On touchscreens, drag the left stick, swipe the scene to look and use the buttons on the right.
 
 黃色方塊是補給箱，青色是雙向靜止手扶梯，紫色是電梯。按 F 呼叫電梯，抵達後再按 F 選樓層。獵人聽得見電梯、碰撞和喘氣。把球滾向另一條路，吸引看見球或十公尺內的獵人。金牌自動抵銷一次捕獲。
 

@@ -1,6 +1,6 @@
 'use strict'
 const T=THREE,V=T.Vector3
-let renderer,scene,camera,figures,loot,orbs,hand,pitch=0,quality,ghosts,eye,topView=false
+let crowdBatches=[],renderer,scene,camera,figures,loot,orbs,hand,pitch=0,quality,ghosts,eye,topView=false
 const paint=(w,h,fn)=>{let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 function mesh(parent,geo,mat,x=0,y=0,z=0){
  let o=new T.Mesh(geo,typeof mat==='number'?new T.MeshStandardMaterial({color:mat,roughness:.62}):mat)
@@ -17,11 +17,11 @@ function resize(){
 function initScene(){
  if(!renderer){renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:false,powerPreference:'high-performance'});window.addEventListener('resize',resize)}
  if(scene){let old=new Set;scene.traverse(o=>{if(o.geometry)old.add(o.geometry);if(o.material){old.add(o.material);if(o.material.map)old.add(o.material.map)}});old.forEach(o=>o.dispose())}
- scene=new T.Scene;scene.background=new T.Color(0x566c81);scene.fog=new T.FogExp2(0x394856,.022)
+ scene=new T.Scene;scene.background=new T.Color(0x566c81);scene.fog=new T.FogExp2(0x263249,.016)
  camera=new T.PerspectiveCamera(prefs.fov,1,.045,145);scene.add(camera);resize()
- let power=cfg.light/40
- scene.add(new T.HemisphereLight(0xe9f2ff,0x9696aa,1.26*power))
- let sun=new T.DirectionalLight(0xffedcf,1.18*power);sun.position.set(4,10,3);scene.add(sun)
+ let power=cfg.light/44
+ scene.add(new T.HemisphereLight(0xe1ecff,0xa09083,1.17*power))
+ let sun=new T.DirectionalLight(0xffebce,1.52*power);sun.position.set(4,10,3);scene.add(sun)
  const glow=color=>new T.MeshBasicMaterial({color}),metal=new T.MeshStandardMaterial({color:0xabb6bb,metalness:.35,roughness:.24})
  function batch(items,mat){
  if(!items.length)return
@@ -39,13 +39,18 @@ function initScene(){
  for(let x of [4.6,75.4])plaque(x,Y+2.8,30,x<40?PI/2:-PI/2,'LIFT   /   0'+(f+1),2.2,.46,'#7fffe4')
  for(let z of [21,39])for(let s of [1,-1])plaque(40,Y+3.6,z+.04*s,s<0?PI:0,'↖   '+(f+1)+'F    /    '+['ATRIUM','FASHION','CINEMA'][f]+'   ↗',5.3,.91)
  let tex=paint(2048,1536,c=>{
- c.fillStyle='#626978';c.fillRect(0,0,2048,1536)
+ c.fillStyle='#767680';c.fillRect(0,0,2048,1536)
  for(let i=0;i<55000;i++){c.fillStyle='rgba(232,215,192,.06)';c.fillRect(random()*2048,random()*1536,random()*5,1)}
  c.scale(25.6,25.6)
  for(let i=0;i<80;i+=2)for(let j=0;j<60;j+=2){c.strokeStyle='#232b3680';c.lineWidth=.026;c.strokeRect(i,j,2,2)}
  for(let z of [14,22,38,46]){c.fillStyle='#ceb896';c.fillRect(0,z,80,.09)}
  for(let o of L.items)if(o.type&&o.y>3){let grad=c.createRadialGradient(o.x,o.z,0,o.x,o.z,5);grad.addColorStop(0,'#ffedcc66');grad.addColorStop(1,'#ffffef00');c.fillStyle=grad;c.fillRect(o.x-5,o.z-5,10,10)}
- for(let b of L.walls)if(!b.glass){c.fillStyle='#141927aa';c.shadowBlur=20;c.shadowColor='#090911';c.fillRect(b.x-b.w/2-.06,b.z-b.d/2-.06,b.w+.12,b.d+.12)}
+ for(let z of [13.5,46.5,24,36]){
+ let g=c.createLinearGradient(0,z-2,0,z+2)
+ g.addColorStop(0,'#fff1d100');g.addColorStop(.5,'#fff1d12b');g.addColorStop(1,'#fff1d100')
+ c.fillStyle=g;c.fillRect(0,z-2,80,4)
+ }
+ for(let b of L.walls)if(!b.glass){c.fillStyle='#121621c9';c.shadowBlur=20;c.shadowColor='#090911';c.fillRect(b.x-b.w/2-.06,b.z-b.d/2-.06,b.w+.12,b.d+.12)}
  })
  let geometry=new T.PlaneGeometry(W,D,160,120);geometry.rotateX(-PI/2)
  let pos=geometry.attributes.position,ids=geometry.index.array,index=[]
@@ -60,6 +65,39 @@ function initScene(){
  pool.push({x,y:Y,z,w:1,d:1,h:.85,color:0xb4a582})
  for(let j=0;j<9;j++){let a=j*2.4;pool.push({x:x+cos(a)*.28,y:Y+.82,z:z+sin(a)*.28,w:.28,d:.3,h:.5+.5*sin(a*3)**2,color:j%2?0x28705a:0x387e58})}}
  })
+ for(let f=0;f<3;f++){
+ let Y=f*5
+ for(let x of [21,59])for(let z of [15,45])for(let d of [-1,1]){
+ let art=paint(384,576,c=>{
+ let g=c.createLinearGradient(0,0,384,576)
+ g.addColorStop(0,['#070d1c','#2c1636','#01303d'][f]);g.addColorStop(1,['#ff7047','#db4059','#189fac'][f])
+ c.fillStyle=g;c.fillRect(0,0,384,576)
+ c.strokeStyle='#ffffff7a';c.lineWidth=2
+ for(let j=0;j<27;j++){c.beginPath();c.ellipse(192,275,142,65+j*2,j*.14,0,PI*2);c.stroke()}
+ c.fillStyle='#faf6e8';c.font='bold 36px Arial';c.fillText(['01 / ATRIUM','02 / STYLE','03 / CINEMA'][f],25,61)
+ c.font='bold 56px Arial';c.fillText(['ORBIT','NOCTURNE','AFTER 9'][f],25,501,338)
+ c.font='20px Arial';c.fillText('FALL     /     WINTER     2026',25,546)
+ })
+ mesh(scene,new T.PlaneGeometry(1.58,2.37),new T.MeshBasicMaterial({map:art}),x,Y+1.42,z+d*.17).rotation.y=d>0?0:PI
+ }
+ for(let x=10;x<78;x+=12)for(let d of [-1,1]){
+ let z=d>0?1.2:58.8
+ for(let i=-4;i<=4;i++){
+ pool.push({x:x+i*1.17,z,y:Y+.1,w:1.11,d:.62,h:3.21,color:0x322939})
+ for(let j=0;j<4;j++){
+ pool.push({x:x+i*1.17,z:z+d*.38,y:Y+.51+j*.68,w:1.11,d:.48,h:.06,color:0xe2bf99})
+ pool.push({x:x+i*1.17,z:z+d*.42,y:Y+.58+j*.68,w:.55,d:.31,h:.29,color:[0xb5886a,0x345357,0x966148,0xd5c3a2][(i+4+j+f)%4]})
+ }}
+ }
+ for(let x of [12,68])for(let z of [22,38]){
+ for(let j=0;j<14;j++){let a=2.4*j,b=oval(scene,x+.31*cos(a),Y+1.48+j*.029,z+.31*sin(a),.1,.55,.061,j%2?0x41805a:0x246248);b.rotation.set(.68*sin(a),a,.7*cos(a))}
+ }
+ if(f){
+ let glass=new T.MeshStandardMaterial({color:0x87cced,opacity:.19,transparent:true,depthWrite:false,roughness:.12})
+ for(let z of [24.5,35.5])block(scene,40,Y+.55,z,17,1,.04,glass)
+ for(let x of [31.5,48.5])block(scene,x,Y+.55,30,.04,1,11,glass)
+ }
+ }
  batch(pool,new T.MeshStandardMaterial({roughness:.54}));batch(lights,glow(0xffffff))
  block(scene,40,15.15,30,80,.25,60,0x282d3a)
  for(let i=0;i<6;i++)block(scene,33+i*2.8,14.98,30,2.5,.1,11,glow(0xbad9e8))
@@ -70,6 +108,33 @@ function initScene(){
  }
  let shadow=paint(64,64,c=>{let g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#000c');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(0,0,64,64)})
  figures=people.map(p=>avatar(p,shadow))
+ // Each articulated part keeps its world transform. Batch matching shapes across the crowd.
+ crowdBatches=[]
+ if(people.length>5){
+ let sets=new Map()
+ for(let figure of figures)figure.o.traverse(part=>{
+ if(!part.isMesh||part.material.map)return
+ let g=part.geometry,key=g.type+JSON.stringify(g.parameters)
+ if(!sets.has(key))sets.set(key,[])
+ sets.get(key).push(part)
+ })
+ const hidden=new T.Matrix4().makeScale(0,0,0)
+ for(let parts of sets.values()){
+ if(parts.length<4)continue
+ let inst=new T.InstancedMesh(parts[0].geometry,new T.MeshStandardMaterial({roughness:.62}),parts.length)
+ inst.frustumCulled=false;inst.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ parts.forEach((part,i)=>{
+ inst.setColorAt(i,part.material.color);part.visible=false
+ let parent=part;while(parent.parent!==scene)parent=parent.parent
+ part.userData.figure=parent
+ })
+ scene.add(inst)
+ crowdBatches.push(()=>{
+ parts.forEach((part,i)=>inst.setMatrixAt(i,part.userData.figure.visible?part.matrixWorld:hidden))
+ inst.instanceMatrix.needsUpdate=true
+ })
+ }
+ }
  loot=me.crates.map(c=>{
  let o=group(scene);block(o,0,.36,0,.96,.69,.63,0xc28019)
  for(let y of [.09,.48,.7])block(o,0,y,0,1,.055,.67,glow(0xffdb61))
@@ -78,7 +143,10 @@ function initScene(){
  return o})
  orbs=[];hand=group(camera)
  oval(hand,.25,-.235,-.39,.074,.055,.12,me.h?0xeeeeee:0xc58b69)
- oval(hand,.25,-.16,-.42,.089,.089,.089,0xec242b)
+ let held=oval(hand,.25,-.16,-.42,.089,.089,.089,0xd12b2f);mesh(held,new T.TorusGeometry(.998,.019,6,48),0xffdfaa).rotation.x=.88
+ let sleeve=tube(hand,.29,-.297,-.282,.061,.084,.25,0x233044);sleeve.rotation.x=-1.06
+ for(let j=0;j<4;j++){let finger=oval(hand,.307-j*.029,-.212,-.477,.015,.018,.052,0xca916e);finger.rotation.x=.48}
+ oval(hand,.185,-.196,-.376,.022,.022,.054,0xd09a78).rotation.x=.44
  pitch=0;topView=false
 }
 function avatar(p,shadow){
@@ -89,6 +157,15 @@ function avatar(p,shadow){
  oval(body,0,.49,0,.267,.109,.136,coat)
  tube(body,0,.595,0,.073,.083,.17,skin)
  let head=group(body,0,.73,0)
+ if(h){
+ for(let side of [-1,1]){
+ let flap=block(body,.117*side,.405,.113,.073,.295,.024,0x222834);flap.rotation.z=-side*.54
+ let collar=block(body,.054*side,.542,.132,.068,.098,.02,white);collar.rotation.z=side*.48
+ block(body,side*.127,.114,.118,.084,.018,.02,0x363b47)
+ }
+ for(let i=0;i<3;i++)oval(body,0,.21-i*.072,.141,.011,.011,.007,0x66636b)
+ block(body,.135,.41,.134,.063,.01,.018,0xe7e2ce)
+ }
  oval(head,0,.01,0,.112,.154,.124,skin)
  oval(head,0,-.045,.046,.093,.103,.085,skin)
  oval(head,0,.087,-.024,.121,.095,.136,hair)
@@ -111,12 +188,15 @@ function avatar(p,shadow){
  oval(arm,0,0,0,.084,.086,.087,coat);tube(arm,0,-.15,0,.081,.059,.32,coat)
  let elbow=group(arm,0,-.305,0);elbow.rotation.x=-.23
  tube(elbow,0,-.13,0,.064,.048,.29,h?coat:skin)
- oval(elbow,0,-.34,.015,.054,.094,.061,h?white:skin)
+ oval(elbow,0,-.336,.015,.043,.066,.053,h?white:skin)
+ for(let i=0;i<4;i++)oval(elbow,0,-.394,i*.024-.024,.019,.046,.014,h?white:skin)
+ oval(elbow,-s*.032,-.346,.05,.024,.046,.02,h?white:skin)
+ if(h)tube(elbow,0,-.273,0,.051,.05,.041,white)
  tube(leg,0,-.2,0,.102,.078,.47,pants)
  let knee=group(leg,0,-.416,0)
  tube(knee,0,-.19,0,.08,.06,.41,pants)
  oval(knee,0,-.42,.049,.078,.065,.156,h?0x0a0c13:white)
- limbs.push({arm,leg,knee,s})}
+ limbs.push({arm,leg,knee,elbow,s})}
  return {o,body,limbs,head}
 }
 function draw(list,idx,rewind=false){
@@ -124,20 +204,61 @@ function draw(list,idx,rewind=false){
  figures.forEach(({o,body,limbs,head},i)=>{
  let q=list[i];o.visible=!!q&&(i!==idx||topView)&&hypot(p.x-q.x,p.z-q.z)<55&&abs(height(q)-height(p))<9
  if(!o.visible)return
- o.position.set(q.x,height(q),q.z);o.rotation.y=q.a;o.scale.y=q.low?.68:1
- body.rotation.x=q.pickup?1.12:.045;body.rotation.z=q.lean||0;head.rotation.y=(q.lean||0)*2
- for(let l of limbs){let v=l.s*sin(q.step)*(q.move||rewind?.48:.06);l.leg.rotation.x=v;l.knee.rotation.x=max(0,-v)*.72;l.arm.rotation.x=-v-(q.pickup?.85:0)}
+ let speed=q.gait||0,run=clamp((speed-1.7)/2.3,0,1),blend=min(1,speed/1.5),stride=q.step
+ let target=q.a-o.rotation.y
+ o.rotation.y+=o.visible&&o.userData.started?atan2(sin(target),cos(target))*.27:target
+ o.userData.started=true
+ let dip=q.low?.41:0
+ o.position.set(q.x,height(q),q.z)
+ let bounce=(.021+.027*run)*blend*cos(2*stride)
+ body.position.y=.94+bounce-dip
+ body.rotation.x=q.pickup?1.12:.03+.18*run+.25*!!q.low
+ body.rotation.z=(q.lean||0)+.036*blend*cos(stride)
+ body.rotation.y=.115*blend*sin(stride)
+ head.rotation.y=(q.lean||0)*2-body.rotation.y
+ head.rotation.x=-body.rotation.x*.72
+ for(let l of limbs){
+ let phase=stride+(l.s===1?0:PI),swing=sin(phase),bend=max(0,cos(phase))
+ let kneeFlex=.12+blend*(.44+run*.79)*bend+dip*3.45
+ l.leg.position.y=.9+bounce-dip
+ l.leg.rotation.x=-(.39+.24*run)*blend*swing-kneeFlex*.52
+ l.knee.rotation.x=kneeFlex
+ l.arm.rotation.x=blend*swing*(.38+.29*run)+run*.42-(q.pickup?.88:0)
+ l.arm.rotation.z=.075*l.s
+ l.elbow.rotation.x=-.18-run*1.07-.21*blend*bend
+ }
  })
+ if(crowdBatches.length){
+ for(let fig of figures)if(fig.o.visible)fig.o.updateMatrixWorld(true)
+ for(let update of crowdBatches)update()
+ }
  loot.forEach((o,i)=>{let c=me.crates[i];o.visible=!rewind&&!c.time;o.position.set(c.x,H*c.f,c.z);o.children.at(-1).rotation.y=elapsed*2})
- while(orbs.length<balls.length)orbs.push(oval(scene,0,0,0,.15,.15,.15,0xff2225))
- orbs.forEach((o,i)=>{let b=balls[i];o.visible=!!b&&!rewind;if(b)o.position.set(b.x,b.f*H+.16,b.z)})
+ while(orbs.length<balls.length){
+ let o=group(scene);oval(o,0,0,0,.15,.15,.15,0xde2027)
+ mesh(o,new T.TorusGeometry(.149,.005,6,36),0xffe3b4);orbs.push(o)
+ }
+ orbs.forEach((o,i)=>{let b=balls[i];o.visible=!!b&&!rewind;if(b){o.position.set(b.x,b.f*H+.151,b.z);o.rotation.set(b.rx||0,0,b.rz||0)}})
  let lean=idx===me.id&&!rewind?(input.lean||0)*.46:0
  if(blocked(p.f,p.x-lean*cos(a),p.z+lean*sin(a),.1))lean=0
- eye=height(p)+(p.low?1:1.64)+(p.move&&prefs.bob?.027*sin(p.step*2):0)
- camera.position.set(p.x-lean*cos(a),eye,p.z+lean*sin(a))
- camera.rotation.set(p===me?pitch:0,a+PI,-lean*.16,'YXZ')
+ let speed=p.gait||0,run=clamp((speed-1.5)/2.5,0,1),blend=min(1,speed/1.6),shake=prefs.bob?1:0
+ let stride=p.step,t=elapsed,air=clamp(((p.maxE||60)-(p.e||0))/55,0,1)||0
+ let bob=shake*blend*(.024+.039*run),kick=shake*max(0,1-(elapsed-(p.bump??-2))*5)
+ let sway=lean+bob*.84*sin(stride),breathe=shake*(.004+air*.011)*sin(t*(2.2+air*3.8))
+ let rig=camera.userData
+ rig.eye=(rig.eye??1.64)+((p.low?1:1.64)- (rig.eye??1.64))*.19
+ let turn=clamp((rig.yaw??p.a)-p.a,-.2,.2);rig.yaw=p.a
+ rig.bank=(rig.bank||0)*.84+turn*.075
+ eye=height(p)+rig.eye+bob*cos(stride*2)+breathe
+ camera.position.set(p.x-sway*cos(a),eye,p.z+sway*sin(a))
+ camera.rotation.set((p===me?pitch:0)+bob*.21*sin(stride*2)+kick*.056,a+PI,-lean*.16+bob*.31*sin(stride)+shake*rig.bank,'YXZ')
+ let targetFov=prefs.fov+(run*6+kick*2)*shake-(keys.aim?7:0)
+ if(abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*.1;camera.updateProjectionMatrix()}
  if(topView){camera.position.set(p.x,height(p)+4.5,p.z);camera.rotation.set(-PI/2,PI,0,'YXZ')}
- hand.visible=!rewind&&p===me&&!p.h&&!!p.ball&&!p.dead&&!topView
- hand.position.y=-.015+.008*cos(p.step)-max(0,(p.lastRoll||0)-elapsed)*.5
+ let release=clamp((elapsed-(p.release??-1))/.52,0,1)
+ hand.visible=!rewind&&p===me&&!p.h&&!p.dead&&!topView
+ let armPulse=sin(release*PI)
+ hand.children[1].visible=!!p.ball&&release>.65
+ hand.position.set(-.035+bob*.75*cos(stride)-armPulse*.12,-.066+.007*cos(t*2)+bob*sin(stride)-armPulse*.13-(p.ball?0:.04),-.026-armPulse*.29)
+ hand.rotation.z=.06+shake*rig.bank+run*.08*sin(stride)
  renderer.render(scene,camera)
 }
