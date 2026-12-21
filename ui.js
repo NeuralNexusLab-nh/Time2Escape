@@ -16,7 +16,7 @@ function buttonContent(s,fn){
 
 
 const $=id=>document.getElementById(id),read=(key,d)=>{try{return JSON.parse(localStorage.getItem('t2e.'+key))??d}catch{return d}},save=(key,v)=>{try{localStorage.setItem('t2e.'+key,JSON.stringify(v))}catch{}}
-let prefs=read('prefs',{lang:-1,fov:74,quality:0,bob:1,volume:55,voice:1,sens:50,touch:0,fps:0,layout:100}),custom=clean(read('custom',{})),presets=read('presets',[]),lang,screenFn,state='menu',chosen='SOLO',difficulty=1,duration=10,replayAt=0,rate=1,lastRun,won,ac
+let prefs=read('prefs',{lang:-1,fov:74,quality:0,bob:1,volume:55,sens:50,touch:0,fps:0,layout:100}),custom=clean(read('custom',{})),presets=read('presets',[]),lang,screenFn,state='menu',chosen='SOLO',difficulty=1,duration=10,replayAt=0,rate=1,lastRun,won,ac
 const tr=s=>s.split('|')[lang]??s.split('|')[0],btn=(s,fn,cl='')=>'<button class="'+cl+'" onclick="'+fn+'">'+buttonContent(s,fn)+'</button>',homeBtn=()=>btn('← 主選單|← Home|← ホーム','home()'),play='開始遊戲|Play|プレイ',settings='設定|Settings|設定',manual='玩法|Guide|遊び方'
 function language(){
  lang=prefs.lang<0?({'zh':0,en:1,ja:2}[(navigator.languages||[navigator.language]).map(l=>l.slice(0,2)).find(l=>['zh','ja','en'].includes(l))]??1):prefs.lang
@@ -67,7 +67,7 @@ async function copyCode(){let el=$('code');el.value=encode(custom);el.select();t
 async function readFile(el){let f=el.files[0];if(f&&f.size<8192){$('code').value=await f.text();importCode()}}
 function importCode(){try{let s=$('code').value.trim();if(s.startsWith('{')){let v=JSON.parse(s);if(!Object.keys(spec).every(k=>Number.isInteger(v[k])&&v[k]===clean(v)[k]))throw Error();custom=clean(v)}else custom=decode(s);save('custom',custom);editor()}catch{alert(tr('無效代碼|Invalid code|無効なコード'))}}
 function exportFile(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(custom,null,2)],{type:'application/json'}));a.download='Time2Escape.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-let config={quality:[0,0,4,'解析度 0 Auto · 1–4|Resolution 0 Auto · 1–4|解像度 0 Auto · 1–4'],fov:[74,60,110,'視角|FOV|視野角'],sens:[50,5,150,'靈敏度|Sensitivity|感度'],volume:[55,0,100,'音量|Volume|音量'],voice:[1,0,1,'道具語音|Item announcements|アイテム音声'],bob:[1,0,1,'晃動|Head bob|揺れ'],fps:[0,0,1,'顯示 FPS|Show FPS|FPS 表示'],touch:[0,0,1,'強制觸控|Force touch|タッチ強制'],layout:[100,70,140,'按鈕大小 %|Button size %|ボタン %']}
+let config={quality:[0,0,4,'解析度 0 Auto · 1–4|Resolution 0 Auto · 1–4|解像度 0 Auto · 1–4'],fov:[74,60,110,'視角|FOV|視野角'],sens:[50,5,150,'靈敏度|Sensitivity|感度'],volume:[55,0,100,'音量|Volume|音量'],bob:[1,0,1,'晃動|Head bob|揺れ'],fps:[0,0,1,'顯示 FPS|Show FPS|FPS 表示'],touch:[0,0,1,'強制觸控|Force touch|タッチ強制'],layout:[100,70,140,'按鈕大小 %|Button size %|ボタン %']}
 function option(el,k){let [,l,h]=config[k];el.value=prefs[k]=clamp(Math.round(+el.value),l,h);save('prefs',prefs)}
 function options(back=false){page(()=>options(back),btn('←',back?'pause()':'home()')+'<h2>'+tr(settings)+'</h2>'+fields(prefs,config,'option')+'<div class="row">'+btn('全螢幕|Fullscreen|全画面','fullscreen()')+'</div>',back)}
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()}
@@ -163,9 +163,4 @@ function audioAt(p,k){
  }else if(k==='bell'||k==='coin'){
  for(let i=0;i<2;i++){let f=(k==='bell'?739:986)*(i?1.335:1);layer(i*.13,.97,f,f,.14);layer(i*.13,.39,f*2,f*2,.05)}
  }else{layer(0,.72,320,48,.27);layer(.2,.71,183,39,.26)}
-}
-function announcePickup(text){
- if(prefs.voice&&window.speechSynthesis&&!speechSynthesis.speaking){
- const u=new SpeechSynthesisUtterance(text);u.lang=document.documentElement.lang;u.volume=prefs.volume/100;speechSynthesis.speak(u)
- }
 }

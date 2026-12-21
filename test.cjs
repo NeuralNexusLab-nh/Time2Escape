@@ -7,9 +7,10 @@ vm.createContext(sandbox)
 for(let file of ['world','game','scene','ui','control'])vm.runInContext(fs.readFileSync(file+'.js','utf8'),sandbox,{filename:file})
 vm.runInContext(`
 assert.equal(lang,0)
+assert(!('voice' in config))
 for(let l=0;l<3;l++){
  lang=l;options()
- assert.equal(($('panel').innerHTML.match(/type="range"/g)||[]).length,4)
+ assert.equal(($('panel').innerHTML.match(/type="range"/g)||[]).length,3)
  assert(!$('panel').innerHTML.includes('0 OFF'))
  editor()
  assert.equal(($('panel').innerHTML.match(/type="range"/g)||[]).length,Object.keys(spec).length-1)

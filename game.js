@@ -54,7 +54,7 @@ function chest(p,r=2.25){
  if(!gold&&p.ball>=cfg.limit)return false
  if(gold)p.gold++;else p.ball++
  c.time=cfg.cool
- if(p===me){stats.boxes++;p.pickups=(p.pickups||[]).filter(o=>o.until>elapsed&&o.gold!==gold);let text=tr(gold?'獲得免死金牌|Medal acquired|メダル獲得':'獲得一顆球|Ball acquired|ボール獲得');p.pickups.push({gold,text,until:elapsed+5.5});announcePickup(text);audioAt(p,'coin')}
+ if(p===me){stats.boxes++;p.pickups=(p.pickups||[]).filter(o=>o.until>elapsed&&o.gold!==gold);let text=tr(gold?'獲得免死金牌|Medal acquired|メダル獲得':'獲得一顆球|Ball acquired|ボール獲得');p.pickups.push({gold,text,until:elapsed+5.5});audioAt(p,'coin')}
  return true
 }
 function use(){
